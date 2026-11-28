@@ -2,6 +2,7 @@ const Course = require('../models/Course');
 const Group = require('../models/Group');
 const Event = require('../models/Event');
 const Enrollment = require('../models/Enrollment');
+const publishedEnrollments = require('../utils/publishedEnrollments');
 const asyncHandler = require('../utils/asyncHandler');
 const { fail, courseScope, ownedCourse } = require('../utils/dashboardAccess');
 const notify = require('../utils/notify');
@@ -14,7 +15,7 @@ const list = asyncHandler(async (req, res) => {
   if (to <= from || to - from > 62 * 86400000) fail(400, 'Choose a date range of up to 62 days.');
   const filter = { startsAt: { $lt: to }, endsAt: { $gt: from } };
   if (req.user.role === 'student') {
-    const courses = await Enrollment.distinct('course', { student: req.user.id });
+    const courses = await publishedEnrollments(req.user.id);
     const groups = await Group.distinct('_id', { members: req.user.id, course: { $in: courses } });
     filter.course = { $in: courses };
     filter.$or = [{ group: null }, { group: { $in: groups } }];

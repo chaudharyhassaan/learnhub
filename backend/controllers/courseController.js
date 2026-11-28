@@ -3,21 +3,19 @@ const Lesson = require('../models/Lesson');
 const Enrollment = require('../models/Enrollment');
 const asyncHandler = require('../utils/asyncHandler');
 const logAdminAction = require('../utils/audit');
-const removeFile = require('../utils/files');
+const removeUnusedFile = require('../utils/sharedFiles');
 const courseMetrics = require('../utils/courseMetrics');
 const Review = require('../models/Review');
 const Evaluation = require('../models/Evaluation');
 const Event = require('../models/Event');
 const Group = require('../models/Group');
 const LearningPath = require('../models/LearningPath');
-const { courseScope } = require('../utils/dashboardAccess');
-
-// Sort options are whitelisted here, so a query string can never choose an arbitrary field.
-const SORT_OPTIONS = {
-  newest: { createdAt: -1 },
-  price_asc: { price: 1 },
-  price_desc: { price: -1 },
-};
+const { courseScope, ownedCourse, fail, auditAdmin } = require('../utils/dashboardAccess');
+const { catalogue } = require('../utils/catalogue');
+const { published, requireVisibleCourse } = require('../utils/courseVisibility');
+const Section = require('../models/Section');
+const Wishlist = require('../models/Wishlist');
+const CartItem = require('../models/CartItem');
 
 // Why: a user search is plain text, so regex symbols must be escaped before
 // they reach the database. Otherwise "c++" or "(" would break the query.
@@ -29,9 +27,7 @@ function escapeRegex(value) {
 const listCourses = asyncHandler(async (req, res) => {
   const page = Number(req.query.page) || 1;
   const limit = Number(req.query.limit) || 12;
-  const sort = req.query.sort || 'newest';
-
-  const filter = {};
+  const filter = { ...published };
 
   if (req.query.search) {
     const pattern = new RegExp(escapeRegex(String(req.query.search).trim()), 'i');
@@ -41,18 +37,15 @@ const listCourses = asyncHandler(async (req, res) => {
   if (req.query.category) {
     filter.category = req.query.category;
   }
-
-  const [courses, total] = await Promise.all([
-    Course.find(filter)
-      .populate('instructor', 'name')
-      .sort(SORT_OPTIONS[sort] || SORT_OPTIONS.newest)
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .lean(),
-    Course.countDocuments(filter),
-  ]);
-
-  const coursesWithCounts = await courseMetrics(courses);
+  if (req.query.level) filter.level = req.query.level === 'Basic' ? { $in: ['Basic', null] } : req.query.level;
+  const durations = { under5: { $lt: 5 }, '5to10': { $gte: 5, $lte: 10 }, over10: { $gt: 10 } };
+  const prices = { free: 0, under25: { $gt: 0, $lt: 25 }, '25to50': { $gte: 25, $lte: 50 }, over50: { $gt: 50 } };
+  if (req.query.duration === 'under5') {
+    filter.$and = [{ $or: [{ durationHours: durations.under5 }, { durationHours: null }] }];
+  } else if (req.query.duration) filter.durationHours = durations[req.query.duration];
+  if (req.query.price) filter.price = prices[req.query.price];
+  const { courses, total } = await catalogue(filter, req.query, page, limit);
+  const coursesWithCounts = await courseMetrics(courses, req.user);
 
   return res.status(200).json({
     courses: coursesWithCounts,
@@ -65,24 +58,21 @@ const listCourses = asyncHandler(async (req, res) => {
 // GET /api/courses/mine (instructor and admin)
 const listMyCourses = asyncHandler(async (req, res) => {
   const courses = await Course.find(courseScope(req.user))
-    .populate('instructor', 'name')
+    .populate('instructor', 'name headline')
     .sort({ createdAt: -1 })
     .lean();
 
-  return res.status(200).json({ courses: await courseMetrics(courses) });
+  return res.status(200).json({ courses: await courseMetrics(courses, req.user) });
 });
 
 // GET /api/courses/:id (public)
 const getCourse = asyncHandler(async (req, res) => {
   const course = await Course.findById(req.params.id)
-    .populate('instructor', 'name')
+    .populate('instructor', 'name headline')
     .lean();
 
-  if (!course) {
-    return res.status(404).json({ message: 'Course not found' });
-  }
-
-  const [details] = await courseMetrics([course]);
+  requireVisibleCourse(course, req.user);
+  const [details] = await courseMetrics([course], req.user);
   return res.status(200).json({ course: details });
 });
 
@@ -103,10 +93,15 @@ const createCourse = asyncHandler(async (req, res) => {
     level: req.body.level,
     durationHours: req.body.durationHours,
     originalPrice: req.body.originalPrice,
+    status: req.body.status,
+    language: req.body.language,
+    subtitles: req.body.subtitles,
+    learningOutcomes: req.body.learningOutcomes,
+    hasCertificate: req.body.hasCertificate,
   });
 
   // Populate before responding so the new course looks like the list items.
-  await course.populate('instructor', 'name');
+  await course.populate('instructor', 'name headline');
 
   return res.status(201).json({ course });
 });
@@ -147,13 +142,24 @@ const updateCourse = asyncHandler(async (req, res) => {
     course.thumbnail = String(req.body.thumbnail).trim();
   }
 
-  for (const field of ['level', 'durationHours', 'originalPrice']) {
+  for (const field of ['level', 'durationHours', 'originalPrice', 'language', 'subtitles', 'learningOutcomes', 'hasCertificate']) {
     if (req.body[field] !== undefined) course[field] = req.body[field];
   }
   await course.save();
-  await course.populate('instructor', 'name');
+  await course.populate('instructor', 'name headline');
 
   return res.status(200).json({ course });
+});
+
+// A draft can be published once it has content ready to show.
+const updateStatus = asyncHandler(async (req, res) => {
+  const course = await ownedCourse(req.user, req.params.id);
+  if (req.body.status === 'published' && !await Lesson.exists({ course: course._id })) {
+    fail(400, 'Add at least one lesson before publishing.');
+  }
+  const updated = await Course.findByIdAndUpdate(course._id, { status: req.body.status }, { new: true }).lean();
+  await auditAdmin(req, 'update_course_status', 'Course', course._id, 'Updated course visibility.');
+  res.json({ course: updated });
 });
 
 // DELETE /api/courses/:id (owner or admin)
@@ -173,13 +179,15 @@ const deleteCourse = asyncHandler(async (req, res) => {
   // Cascade: remove lesson files first, then the records that point at the course.
   const lessons = await Lesson.find({ course: course._id });
 
-  for (const lesson of lessons) {
-    await removeFile(lesson.filePath);
-  }
-
   await Lesson.deleteMany({ course: course._id });
+  for (const storedName of new Set(lessons.map(lesson => lesson.filePath))) {
+    await removeUnusedFile(storedName);
+  }
   await Enrollment.deleteMany({ course: course._id });
   await Promise.all([
+    Section.deleteMany({ course: course._id }),
+    Wishlist.deleteMany({ course: course._id }),
+    CartItem.deleteMany({ course: course._id }),
     Review.deleteMany({ course: course._id }),
     Evaluation.deleteMany({ course: course._id }),
     Event.deleteMany({ course: course._id }),
@@ -209,5 +217,6 @@ module.exports = {
   getCourse,
   createCourse,
   updateCourse,
+  updateStatus,
   deleteCourse,
 };

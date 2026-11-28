@@ -51,6 +51,10 @@ learnhub/
  AuditLog collection.
 - Run npm audit before finishing a phase.
 ## Design system (apply to EVERY screen)
+Dashboard v2 also allows four coffee-tinted pastel stat cards with espresso text
+at 4.5:1 contrast, star ratings, initials avatars, heart buttons, cart counts,
+kebab menus, drag handles, badge icons, a leaderboard, a filled "View Details"
+button per course card, and a "Best seller" tag. All other design rules apply.
 Dashboard enhancements allow pastel stat cards derived from the coffee palette, rating stars,
 initials avatars, and a filled "View Details" button on each course card. All other design
 rules still apply.

@@ -4,6 +4,11 @@ const LearningPath = require('../models/LearningPath');
 const asyncHandler = require('../utils/asyncHandler');
 const { courseScope, fail } = require('../utils/dashboardAccess');
 const { auditAdmin } = require('../utils/dashboardAccess');
+const { visibleCourses } = require('../utils/courseVisibility');
+
+function visiblePathCourses(user) {
+  return { path: 'courses', select: 'title level', match: visibleCourses(user) };
+}
 
 // Keep path order and add the signed-in student's progress in one query.
 async function formatPaths(user, paths) {
@@ -19,12 +24,12 @@ async function formatPaths(user, paths) {
 }
 
 const list = asyncHandler(async (req, res) => {
-  const paths = await LearningPath.find().populate('courses', 'title level').sort({ createdAt: -1 }).lean();
+  const paths = await LearningPath.find().populate(visiblePathCourses(req.user)).sort({ createdAt: -1 }).lean();
   res.json({ paths: await formatPaths(req.user, paths) });
 });
 
 const detail = asyncHandler(async (req, res) => {
-  const path = await LearningPath.findById(req.params.id).populate('courses', 'title level').lean();
+  const path = await LearningPath.findById(req.params.id).populate(visiblePathCourses(req.user)).lean();
   if (!path) fail(404, 'Learning path not found.');
   const [formatted] = await formatPaths(req.user, [path]);
   res.json({ path: formatted });

@@ -3,10 +3,11 @@ const Review = require('../models/Review');
 const asyncHandler = require('../utils/asyncHandler');
 const { fail, requireEnrollment } = require('../utils/dashboardAccess');
 const notify = require('../utils/notify');
+const { requireVisibleCourse } = require('../utils/courseVisibility');
 
 // Return a display name only, without exposing student accounts to visitors.
 const list = asyncHandler(async (req, res) => {
-  if (!await Course.exists({ _id: req.params.id })) fail(404, 'Course not found.');
+  requireVisibleCourse(await Course.findById(req.params.id).select('status instructor'), req.user);
   const rows = await Review.find({ course: req.params.id }).sort({ updatedAt: -1 }).limit(20)
     .populate('student', 'name').lean();
   const reviews = rows.map(row => ({
@@ -17,8 +18,9 @@ const list = asyncHandler(async (req, res) => {
 });
 
 const save = asyncHandler(async (req, res) => {
-  const course = await Course.findById(req.params.id).select('instructor title');
+  const course = await Course.findById(req.params.id).select('instructor title status');
   if (!course) fail(404, 'Course not found.');
+  requireVisibleCourse(course, req.user);
   await requireEnrollment(course.id, req.user.id);
   const { rating, comment = '' } = req.body;
   const review = await Review.findOneAndUpdate({ course: course.id, student: req.user.id },

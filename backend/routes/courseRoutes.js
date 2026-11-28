@@ -7,9 +7,10 @@ const {
   getCourse,
   createCourse,
   updateCourse,
+  updateStatus,
   deleteCourse,
 } = require('../controllers/courseController');
-const { protect } = require('../middleware/auth');
+const { protect, optionalAuth } = require('../middleware/auth');
 const { authorize } = require('../middleware/roles');
 const { validate, validateObjectId } = require('../middleware/validate');
 const { CATEGORIES } = require('../utils/constants');
@@ -21,6 +22,12 @@ const courseMetadata = [
     .withMessage('Enter a duration of 0 or more.'),
   body('originalPrice').optional().custom(value => typeof value === 'number' && Number.isFinite(value) && value >= 0)
     .withMessage('Enter an original price of 0 or more.'),
+  body('language').optional().isString().bail().trim().isLength({ min: 1, max: 60 }),
+  body('subtitles').optional().isArray({ max: 6 }),
+  body('subtitles.*').isString().bail().trim().isLength({ min: 1, max: 60 }),
+  body('learningOutcomes').optional().isArray({ max: 8 }),
+  body('learningOutcomes.*').isString().bail().trim().isLength({ min: 1, max: 120 }),
+  body('hasCertificate').optional().custom(value => typeof value === 'boolean'),
 ];
 
 // Query rules for the public course list. Bad values are rejected instead of
@@ -28,16 +35,20 @@ const courseMetadata = [
 const listRules = [
   query('search')
     .optional({ values: 'falsy' })
-    .isString()
+    .isString().bail().trim().isLength({ max: 120 })
     .withMessage('Search must be text.'),
+  query('level').optional().isString().bail().isIn(['Basic', 'Intermediate', 'Advanced']),
+  query('duration').optional().isString().bail().isIn(['under5', '5to10', 'over10']),
+  query('price').optional().isString().bail().isIn(['free', 'under25', '25to50', 'over50']),
+  query('minRating').optional().isString().bail().isFloat({ min: 0, max: 5 }),
   query('category')
     .optional({ values: 'falsy' })
     .isIn(CATEGORIES)
     .withMessage('Please choose a valid category.'),
   query('sort')
     .optional({ values: 'falsy' })
-    .isIn(['newest', 'price_asc', 'price_desc'])
-    .withMessage('Sort must be newest, price_asc or price_desc.'),
+    .isIn(['newest', 'price_asc', 'price_desc', 'rating', 'students'])
+    .withMessage('Choose a supported sort.'),
   query('page')
     .optional({ values: 'falsy' })
     .isInt({ min: 1 })
@@ -121,17 +132,21 @@ const updateRules = [
 
 // Public list. /mine must be declared before /:id or Express would treat
 // "mine" as an id.
-router.get('/', listRules, validate, listCourses);
+router.get('/', optionalAuth, listRules, validate, listCourses);
 
 router.get('/mine', protect, authorize('instructor', 'admin'), listMyCourses);
 
-router.get('/:id', validateObjectId('id'), getCourse);
+router.get('/:id', optionalAuth, validateObjectId('id'), getCourse);
+
+router.patch('/:id/status', protect, authorize('instructor', 'admin'), validateObjectId('id'),
+  body('status').isString().bail().isIn(['draft', 'published']), validate, updateStatus);
 
 router.post(
   '/',
   protect,
   authorize('instructor', 'admin'),
   createRules,
+  body('status').optional().isString().bail().isIn(['draft', 'published']),
   courseMetadata,
   validate,
   createCourse

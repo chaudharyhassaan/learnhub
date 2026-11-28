@@ -3,6 +3,11 @@ const { CATEGORIES } = require('../utils/constants');
 
 const courseSchema = new mongoose.Schema(
   {
+    status: { type: String, enum: ['draft', 'published'], default: 'published' },
+    language: { type: String, trim: true, maxlength: 60, default: 'English' },
+    subtitles: { type: [{ type: String, trim: true, maxlength: 60 }], validate: items => items.length <= 6 },
+    learningOutcomes: { type: [{ type: String, trim: true, maxlength: 120 }], validate: items => items.length <= 8 },
+    hasCertificate: { type: Boolean, default: true },
     title: {
       type: String,
       required: [true, 'Title is required'],

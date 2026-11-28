@@ -3,6 +3,9 @@ const { LESSON_TYPES } = require('../utils/constants');
 
 const lessonSchema = new mongoose.Schema(
   {
+    section: { type: mongoose.Schema.Types.ObjectId, ref: 'Section', default: null },
+    isPreview: { type: Boolean, default: false },
+    durationMinutes: { type: Number, min: 0, max: 600, default: 0 },
     course: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Course',
@@ -53,4 +56,6 @@ const lessonSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+lessonSchema.index({ course: 1, section: 1, order: 1 });
+lessonSchema.index({ filePath: 1 });
 module.exports = mongoose.model('Lesson', lessonSchema);

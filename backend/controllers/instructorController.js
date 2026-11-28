@@ -5,6 +5,8 @@ const Enrollment = require('../models/Enrollment');
 const Evaluation = require('../models/Evaluation');
 const asyncHandler = require('../utils/asyncHandler');
 const courseMetrics = require('../utils/courseMetrics');
+const orderSales = require('../utils/orderSales');
+const { published } = require('../utils/courseVisibility');
 const { courseScope, ownedCourse, escapeRegex } = require('../utils/dashboardAccess');
 
 async function courseIds(req) {
@@ -26,33 +28,31 @@ function initials(name) {
 const overview = asyncHandler(async (req, res) => {
   const scope = courseScope(req.user);
   const today = utcStart();
-  const [summary, courses, groups] = await Promise.all([
+  const [summary, courses, groups, sales] = await Promise.all([
     Enrollment.aggregate([
       { $lookup: { from: 'courses', localField: 'course', foreignField: '_id', as: 'courseData' } },
       { $unwind: '$courseData' },
       ...(req.user.role === 'admin' ? [] : [{ $match: { 'courseData.instructor': req.user._id } }]),
       { $group: {
         _id: '$student', firstEnrollment: { $min: '$createdAt' },
-        earnings: { $sum: '$courseData.price' },
-        today: { $sum: { $cond: [{ $gte: ['$createdAt', today] }, '$courseData.price', 0] } },
         seconds: { $sum: '$totalSeconds' }, sessions: { $sum: '$sessionCount' },
         progress: { $sum: '$progress' }, enrollments: { $sum: 1 },
       } },
       { $group: {
         _id: null, learners: { $sum: 1 },
         newLearners: { $sum: { $cond: [{ $gte: ['$firstEnrollment', today] }, 1, 0] } },
-        earnings: { $sum: '$earnings' }, today: { $sum: '$today' },
         seconds: { $sum: '$seconds' }, sessions: { $sum: '$sessions' },
         learning: { $avg: '$seconds' }, progress: { $sum: '$progress' }, enrollments: { $sum: '$enrollments' },
       } },
     ]),
-    Course.find(scope).sort({ createdAt: -1 }).limit(3).populate('instructor', 'name').lean(),
+    Course.find(scope).sort({ createdAt: -1 }).limit(3).populate('instructor', 'name headline').lean(),
     Group.find(scope).sort({ createdAt: -1 }).limit(4).populate('members', 'name').lean(),
+    orderSales(req.user),
   ]);
   const totals = summary[0];
   res.json({
     learners: { total: totals?.learners ?? 0, newToday: totals?.newLearners ?? 0 },
-    earnings: { total: totals?.earnings ?? 0, today: totals?.today ?? 0 },
+    earnings: { total: sales.total, today: sales.today },
     avgLearningSeconds: Math.round(totals?.learning ?? 0),
     avgAccessSeconds: totals?.sessions ? Math.round(totals.seconds / totals.sessions) : 0,
     completionRate: totals?.enrollments ? Math.round(totals.progress / totals.enrollments) : 0,
@@ -119,7 +119,7 @@ const search = asyncHandler(async (req, res) => {
     people = await User.find({ ...person, _id: { $in: enrolled }, role: 'student' }).select('name email').limit(5).lean();
   }
   const [courses, groups] = await Promise.all([
-    Course.find({ ...scope, title: pattern }).select('title category').limit(5).lean(),
+    Course.find({ ...scope, ...(req.user.role === 'student' ? published : {}), title: pattern }).select('title category').limit(5).lean(),
     req.user.role === 'student' ? [] : Group.find({ ...scope, name: pattern }).select('name course').limit(5).lean(),
   ]);
   res.json({ courses, students: people, groups });

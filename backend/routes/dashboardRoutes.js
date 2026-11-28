@@ -1,7 +1,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { body, query } = require('express-validator');
-const { protect } = require('../middleware/auth');
+const { protect, optionalAuth } = require('../middleware/auth');
 const { authorize } = require('../middleware/roles');
 const { validate, validateObjectId } = require('../middleware/validate');
 const { text, id, number, queryId } = require('../middleware/dashboardFields');
@@ -44,7 +44,7 @@ const pathFields = [
   id('courses.*'),
 ];
 
-router.get('/courses/:id/reviews', objectId, reviews.list);
+router.get('/courses/:id/reviews', optionalAuth, objectId, reviews.list);
 router.post('/courses/:id/reviews', protect, student, objectId,
   number('rating', 1, 5, true), text('comment', 0, 500).optional(), validate, reviews.save);
 router.patch('/my-courses/:courseId/heartbeat', protect, student, throttle(60),

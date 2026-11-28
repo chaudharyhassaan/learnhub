@@ -5,6 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const recalculateProgress = require('../utils/progress');
 const notify = require('../utils/notify');
 const courseMetrics = require('../utils/courseMetrics');
+const { published } = require('../utils/courseVisibility');
 
 // Why: the my-courses card needs the same small course shape in both endpoints.
 function shapeCourse(course, lessonCount) {
@@ -30,10 +31,13 @@ function shapeCourse(course, lessonCount) {
 const enroll = asyncHandler(async (req, res) => {
   const { courseId } = req.body;
 
-  const course = await Course.findById(courseId).select('title instructor');
+  const course = await Course.findOne({ _id: courseId, ...published }).select('title instructor price');
 
   if (!course) {
     return res.status(404).json({ message: 'Course not found' });
+  }
+  if (course.price > 0) {
+    return res.status(400).json({ message: 'This course is not free. Add it to your cart and check out.' });
   }
 
   // student always comes from the token, never from the body.
@@ -68,6 +72,7 @@ const getMyCourses = asyncHandler(async (req, res) => {
   const enrollments = await Enrollment.find({ student: req.user.id })
     .populate({
       path: 'course',
+      match: published,
       select: 'title category price thumbnail instructor level durationHours originalPrice',
       populate: { path: 'instructor', select: 'name' },
     })
@@ -101,6 +106,7 @@ const getMyCourse = asyncHandler(async (req, res) => {
   })
     .populate({
       path: 'course',
+      match: published,
       select: 'title category price thumbnail instructor level durationHours originalPrice',
       populate: { path: 'instructor', select: 'name' },
     })
@@ -144,6 +150,9 @@ const updateLessonProgress = asyncHandler(async (req, res) => {
 
   if (!enrollment) {
     return res.status(404).json({ message: 'You are not enrolled in this course.' });
+  }
+  if (!await Course.exists({ _id: courseId, ...published })) {
+    return res.status(404).json({ message: 'Course not found' });
   }
 
   // The course check makes sure the lesson really belongs to this course.

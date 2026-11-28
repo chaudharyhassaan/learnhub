@@ -1,4 +1,5 @@
 const Course = require('../models/Course');
+const publishedEnrollments = require('../utils/publishedEnrollments');
 const Evaluation = require('../models/Evaluation');
 const asyncHandler = require('../utils/asyncHandler');
 const { ownedCourse, requireStudentEnrollment, courseScope } = require('../utils/dashboardAccess');
@@ -20,7 +21,7 @@ const save = asyncHandler(async (req, res) => {
 
 const list = asyncHandler(async (req, res) => {
   let filter = {};
-  if (req.user.role === 'student') filter = { student: req.user.id };
+  if (req.user.role === 'student') filter = { student: req.user.id, course: { $in: await publishedEnrollments(req.user.id) } };
   if (req.user.role === 'instructor') {
     filter = { course: { $in: await Course.distinct('_id', courseScope(req.user)) } };
   }

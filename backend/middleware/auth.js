@@ -47,4 +47,10 @@ const protect = asyncHandler(async (req, res, next) => {
   next();
 });
 
-module.exports = { protect };
+// A request with a token gets the same checks as a protected route.
+function optionalAuth(req, res, next) {
+  if (!req.headers.authorization) return next();
+  return protect(req, res, next);
+}
+
+module.exports = { protect, optionalAuth };

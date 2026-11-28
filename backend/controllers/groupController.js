@@ -1,6 +1,7 @@
 const Group = require('../models/Group');
 const Event = require('../models/Event');
 const Enrollment = require('../models/Enrollment');
+const publishedEnrollments = require('../utils/publishedEnrollments');
 const asyncHandler = require('../utils/asyncHandler');
 const { fail, ownedCourse, courseScope, requireStudentEnrollment } = require('../utils/dashboardAccess');
 const { auditAdmin } = require('../utils/dashboardAccess');
@@ -20,7 +21,7 @@ const list = asyncHandler(async (req, res) => {
 });
 
 const mine = asyncHandler(async (req, res) => {
-  const courses = await Enrollment.distinct('course', { student: req.user.id });
+  const courses = await publishedEnrollments(req.user.id);
   const groups = await Group.find({ course: { $in: courses }, members: req.user.id })
     .populate('course', 'title').populate('members', 'name').lean();
   res.json({ groups });
