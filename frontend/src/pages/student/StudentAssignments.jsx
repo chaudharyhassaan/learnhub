@@ -5,26 +5,13 @@ import FormField from '../../components/common/FormField'
 import ProgressBar from '../../components/common/ProgressBar'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
+import PrivateFileLink from '../../components/common/PrivateFileLink'
 import { getMyAssignments, getSubmissionAccess, submitAssignment } from '../../services/learningV2Service'
-import { getFileUrl } from '../../services/lessonService'
 import { formatDate } from '../../utils/format'
 import usePageTitle from '../../utils/usePageTitle'
 import useDashboardAction from '../dashboard/useDashboardAction'
 import useHomeData from '../public/useHomeData'
 import StudentQuizzes from './StudentQuizzes'
-
-// Only authorized users can request a fresh signed link to a submitted file.
-function FileLink({ id }) {
-  const action = useDashboardAction()
-  const [url, setUrl] = useState('')
-  return <div className="lh-v2-actions">
-    <button className="btn btn-outline-primary" type="button" disabled={action.busy}
-      onClick={() => action.run(() => getSubmissionAccess(id), '', result => setUrl(result.fileUrl ? getFileUrl(result.fileUrl) : ''))}>
-      {url ? 'Refresh file link' : 'Get submitted file link'}
-    </button>
-    {url && <a className="btn btn-text" href={url} target="_blank" rel="noopener noreferrer">Open file</a>}
-  </div>
-}
 
 function SubmissionForm({ assignment, onSave }) {
   const action = useDashboardAction()
@@ -67,7 +54,7 @@ function Assignments() {
       <div className="lh-section-heading"><h2>{assignment.title}</h2><span className="lh-level">{assignment.status}</span></div>
       <p><Link to={'/courses/' + assignment.course._id}>{assignment.course.title}</Link> · Due {formatDate(assignment.dueAt)}</p>
       {assignment.description && <p>{assignment.description}</p>}
-      {assignment.submission?.hasFile && <FileLink id={assignment.submission._id} />}
+      {assignment.submission?.hasFile && <PrivateFileLink id={assignment.submission._id} load={getSubmissionAccess} label="Get submitted file link" />}
       {assignment.status === 'graded' ? <div><strong>Grade {assignment.submission.score} / {assignment.maxScore}</strong>
         {assignment.submission.feedback && <p>{assignment.submission.feedback}</p>}</div> :
         <details><summary>{assignment.submission ? 'Edit submission' : 'Open submission form'}</summary>

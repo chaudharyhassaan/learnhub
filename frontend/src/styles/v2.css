@@ -12,6 +12,8 @@
 .lh-v2-card-thumb > .btn-outline-primary, .lh-v2-card-thumb .dropdown-toggle { --bs-btn-bg: var(--lh-surface); }
 .lh-heart[aria-pressed="true"] { background: var(--lh-sand-tint); }
 .lh-v2-kebab::after { display: none; }
+.lh-v2-card-thumb .dropdown-item { display: flex; align-items: center; min-height: var(--lh-target); }
+.lh-v2-card-thumb .dropdown-item:hover { background: var(--lh-sand-tint); color: var(--lh-espresso); }
 .lh-v2-detail, .lh-v2-editor { display: grid; gap: var(--lh-space-24); align-items: start; }
 .lh-v2-content, .lh-v2-banner { padding: var(--lh-space-24); }
 .lh-v2-detail .lh-course-reviews { width: 100%; }
@@ -51,6 +53,17 @@
 .lh-v2-certificate { align-items: center; text-align: center; padding: var(--lh-space-48); border: var(--lh-border); }
 .lh-v2-certificate svg { color: var(--lh-walnut); margin-bottom: var(--lh-space-16); }
 .lh-v2-actions [aria-pressed="true"] { background: var(--lh-sand); color: var(--lh-espresso); }
+.lh-v2-fieldset { padding: var(--lh-space-16); border: var(--lh-border); border-radius: var(--lh-radius); }
+.lh-v2-option { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: var(--lh-space-8); margin-block: var(--lh-space-8); }
+.lh-v2-fieldset .lh-v2-actions { margin-top: var(--lh-space-12); }
+.lh-v2-folder-tree ul { list-style: none; padding: 0 0 0 var(--lh-space-8); margin: 0; }
+.lh-v2-folder-link { width: 100%; justify-content: flex-start; text-align: left; overflow-wrap: anywhere; }
+.lh-v2-folder-link[aria-pressed="true"] { background: var(--lh-sand-tint); font-weight: var(--lh-semibold); }
+.lh-dashboard-list > .lh-v2-library-row { flex-wrap: wrap; overflow-wrap: anywhere; }
+.lh-v2-library-row > form { flex: 0 0 100%; }
+.lh-v2-response { white-space: pre-wrap; min-width: 128px; }
+.lh-course-info .lh-course-meta .lh-avatar, .lh-enrolled-card .lh-avatar { width: 32px; height: 32px; flex-basis: 32px; }
+.lh-v2-folder-link svg, .lh-v2-section-link svg { flex-shrink: 0; }
 @media (min-width: 992px) {
   .lh-v2-detail { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
   .lh-v2-editor { grid-template-columns: minmax(216px, 1fr) minmax(0, 3fr); }
@@ -64,4 +77,6 @@
 }
 @media (max-width: 575.98px) {
   .lh-v2-content, .lh-v2-banner { padding: var(--lh-space-16); }
+  .lh-v2-option { grid-template-columns: minmax(0, 1fr) auto; }
+  .lh-v2-option .lh-v2-check { grid-column: 1 / -1; }
 }

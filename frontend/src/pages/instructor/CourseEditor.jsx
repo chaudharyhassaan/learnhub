@@ -22,13 +22,19 @@ export default function CourseEditor({ initial }) {
   const [course, setCourse] = useState(initial)
   const [status, setStatus] = useState(initial?.status || 'draft')
   const [selected, setSelected] = useState('')
+  const [outline, setOutline] = useState(null)
   const id = course?._id
-  const load = useCallback(() => id ? getContent(id) : unavailable(), [id])
+  // Keep the current editor mounted while section and lesson mutations refresh the outline.
+  const load = useCallback(async () => {
+    const data = await (id ? getContent(id) : unavailable())
+    setOutline(data)
+    return data
+  }, [id])
   const content = useHomeData(load)
   const action = useDashboardAction()
-  const sections = content.data?.sections || []
+  const sections = outline?.sections || []
   const section = sections.find(item => item._id === selected)
-  const canPublish = Boolean(content.data?.unsectioned.length || sections.some(item => item.lessons.length))
+  const canPublish = Boolean(outline?.unsectioned.length || sections.some(item => item.lessons.length))
 
   async function publishIfChanged(saved) {
     if (saved.status === status) return saved
@@ -79,12 +85,12 @@ export default function CourseEditor({ initial }) {
         onReorder={ids => action.run(() => reorderSections(id, ids), 'Sections reordered.', content.retry)} />
       <div className="lh-v2-section">
         {content.error && <ErrorState message={content.error} onRetry={content.retry} />}
-        {content.loading && selected && <LoadingState />}
+        {content.loading && selected && !section && <LoadingState />}
         {!selected && <>
           <CourseForm course={course} busy={action.busy} errors={action.fields} save={saveGeneral} />
-          {id && content.data && <details open={content.data.unsectioned.length > 0}>
+          {id && outline && <details open={outline.unsectioned.length > 0}>
             <summary>Unsectioned lessons</summary>
-            <LessonRows lessons={content.data.unsectioned} sections={sections} onChange={content.retry} />
+            <LessonRows lessons={outline.unsectioned} sections={sections} onChange={content.retry} />
             <AddLessonForm courseId={id} onAdded={content.retry} />
           </details>}
         </>}

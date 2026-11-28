@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, GripVertical, Plus } from 'react-bootstrap-icons'
+import { formatDate } from '../../utils/format'
 
 // Keyboard buttons reorder the same IDs as the native drag interaction.
 export default function SectionList({ sections, active, onSelect, onAdd, onReorder, busy, updated }) {
@@ -31,7 +32,8 @@ export default function SectionList({ sections, active, onSelect, onAdd, onReord
       onDragOver={event => { if (dragged) event.preventDefault() }}
       onDrop={event => { event.preventDefault(); move(sections.findIndex(item => item._id === dragged), index); setDragged('') }}>
       <button className="btn btn-text lh-v2-section-link" type="button" aria-pressed={active === section._id} onClick={() => onSelect(section._id)}>
-        <GripVertical aria-hidden="true" /><span>Section {String(index + 1).padStart(2, '0')}<small>{section.title}</small></span>
+        <GripVertical aria-hidden="true" /><span>Section {String(index + 1).padStart(2, '0')}<small>{section.title}</small>
+          {section.updatedAt && <small>Updated on {formatDate(section.updatedAt)}</small>}</span>
       </button>
       <div className="lh-v2-actions">
         <button type="button" className="btn btn-text" aria-label={'Move section ' + (index + 1) + ' up'}

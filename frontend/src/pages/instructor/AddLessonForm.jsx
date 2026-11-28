@@ -5,7 +5,7 @@ import { useToast } from '../../context/ToastContext'
 import { createLesson } from '../../services/lessonService'
 import getErrorMessage from '../../utils/getErrorMessage'
 
-const fileTypes = { pdf: 'application/pdf', mp4: 'video/mp4', png: 'image/png', jpg: 'image/jpeg' }
+const fileTypes = { pdf: 'application/pdf', mp4: 'video/mp4', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' }
 const maxFileSize = 50 * 1024 * 1024
 
 function fileError(file) {
@@ -84,7 +84,7 @@ export default function AddLessonForm({ courseId, sectionId, onAdded }) {
         <option value="link">Paste a link</option>
       </FormField>
       {source === 'file' ? (
-        <FormField name="file" label="File" type="file" accept=".pdf,.mp4,.png,.jpg" required disabled={saving}
+        <FormField name="file" label="File" type="file" accept=".pdf,.mp4,.png,.jpg,.jpeg" required disabled={saving}
           hint="PDF, MP4, PNG or JPG, up to 50 MB" error={errors.file} />
       ) : (
         <FormField name="contentUrl" label="Link" type="url" required disabled={saving} error={errors.contentUrl} />

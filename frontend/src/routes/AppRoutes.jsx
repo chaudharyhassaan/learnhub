@@ -36,6 +36,9 @@ const Wishlist = lazy(() => import('../pages/student/Wishlist'))
 const StudentAssignments = lazy(() => import('../pages/student/StudentAssignments'))
 const StudentTracking = lazy(() => import('../pages/student/StudentTracking'))
 const Certificates = lazy(() => import('../pages/student/Certificates'))
+const InstructorQuizzes = lazy(() => import('../pages/instructor/InstructorQuizzes'))
+const InstructorAssignments = lazy(() => import('../pages/instructor/InstructorAssignments'))
+const InstructorLibrary = lazy(() => import('../pages/instructor/InstructorLibrary'))
 
 function CourseDetailLayout() {
   const { user } = useAuth()
@@ -102,6 +105,9 @@ export default function AppRoutes() {
             <Route path="/dashboard/instructor/courses" element={<InstructorCourses />} />
             <Route path="/dashboard/instructor/courses/new" element={<NewCourse />} />
             <Route path="/dashboard/instructor/courses/:id/edit" element={<EditCourse />} />
+            <Route path="/dashboard/instructor/quizzes" element={<InstructorQuizzes />} />
+            <Route path="/dashboard/instructor/assignments" element={<InstructorAssignments />} />
+            <Route path="/dashboard/instructor/library" element={<InstructorLibrary />} />
             <Route path="/dashboard/instructor/evaluate" element={<EvaluateStudents />} />
             <Route path="/dashboard/instructor/tracking/:tab" element={<Tracking />} />
             <Route path="/dashboard/instructor/groups" element={<Groups />} />

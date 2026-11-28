@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Accordion from 'react-bootstrap/Accordion'
 import { ArrowLeft, Check2 } from 'react-bootstrap-icons'
@@ -47,6 +47,7 @@ function CoursePage({ id }) {
   const [active, setActive] = useState(null)
   const [canReview, setCanReview] = useState(false)
   const [enrollment, setEnrollment] = useState(0)
+  const media = useRef(null)
   const load = useCallback(() => getCourse(id), [id])
   const loadContent = useCallback(() => getContent(id), [id])
   const detail = useHomeData(load)
@@ -81,7 +82,9 @@ function CoursePage({ id }) {
             {course.instructor?.headline && <p className="mb-0">{course.instructor.headline}</p>}
           </div></div>
         <CourseActions course={course} onEnrolled={() => setEnrollment(value => value + 1)} setCanReview={setCanReview} />
-        {preview ? <LessonContent key={preview._id} lesson={preview} preview /> : <CourseThumb title={course.title} thumbnail={course.thumbnail} />}
+        <div ref={media} tabIndex={-1} aria-label="Course preview">
+          {preview ? <LessonContent key={preview._id} lesson={preview} preview /> : <CourseThumb title={course.title} thumbnail={course.thumbnail} />}
+        </div>
         <section><h2>Course Overview</h2><p className="lh-course-description">{course.description}</p></section>
         {course.learningOutcomes?.length > 0 && <section><h2>What you'll learn</h2><ul className="lh-v2-checklist">
           {course.learningOutcomes.map((outcome, index) => <li key={index}><Check2 aria-hidden="true" />{outcome}</li>)}
@@ -91,7 +94,7 @@ function CoursePage({ id }) {
         </dl></section>
         <CourseReviews course={course} canReview={canReview} refreshCourse={() => { setEnrollment(0); detail.retry() }} />
       </div>
-      <Content result={content} choose={lesson => setActive(lesson._id)} published={course.status !== 'draft'} />
+      <Content result={content} choose={lesson => { setActive(lesson._id); media.current?.focus() }} published={course.status !== 'draft'} />
     </div>
   </div>
 }

@@ -15,13 +15,18 @@ export default function Cart() {
   const action = useDashboardAction()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const chosen = cart.data?.items.find(course => course._id === params.get('course'))
-  const items = chosen ? [chosen] : cart.data?.items
+  const requested = params.get('course')
+  const items = requested ? cart.data?.items.filter(course => course._id === requested) : cart.data?.items
+  const chosen = requested && items?.[0]
   return <div className="lh-tool-page">
     <PageHeader title="Cart" description="Review your courses before checkout." />
     {cart.loading && <LoadingState />}
     {cart.error && <ErrorState message={cart.error} onRetry={cart.retry} />}
-    {items?.length === 0 && <div><p>Your cart is empty.</p><Link className="btn btn-outline-primary" to="/dashboard/student/browse">Browse Courses</Link></div>}
+    {items?.length === 0 && <div>
+      <p>{requested ? 'This course is no longer in your cart.' : 'Your cart is empty.'}</p>
+      {requested ? <button className="btn btn-outline-primary" type="button" onClick={() => setParams({})}>See all cart items</button>
+        : <Link className="btn btn-outline-primary" to="/dashboard/student/browse">Browse Courses</Link>}
+    </div>}
     {items?.length > 0 && <>
       {chosen && <button className="btn btn-text lh-fit-button" onClick={() => setParams({})}>See all cart items</button>}
       <ul className="lh-dashboard-list">{items.map(course => <li key={course._id}>
