@@ -1,6 +1,7 @@
 const Course = require('../models/Course');
 const Section = require('../models/Section');
 const Lesson = require('../models/Lesson');
+const Quiz = require('../models/Quiz');
 const asyncHandler = require('../utils/asyncHandler');
 const lessonSummary = require('../utils/lessonSummary');
 const { fail, ownedCourse, auditAdmin } = require('../utils/dashboardAccess');
@@ -54,6 +55,7 @@ const update = asyncHandler(async (req, res) => {
 const remove = asyncHandler(async (req, res) => {
   const section = await ownedSection(req);
   if (await Lesson.exists({ course: section.course, section: section._id })) fail(400, 'Move or delete its lessons first.');
+  await Quiz.updateMany({ section: section._id, course: section.course }, { $set: { section: null } });
   await section.deleteOne();
   await auditAdmin(req, 'delete_section', 'Section', section.id, 'Deleted a course section.');
   res.json({ message: 'Section deleted.' });

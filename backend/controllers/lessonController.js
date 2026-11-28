@@ -1,4 +1,3 @@
-const path = require('path');
 const jwt = require('jsonwebtoken');
 
 const Course = require('../models/Course');
@@ -13,7 +12,8 @@ const recalculateProgress = require('../utils/progress');
 const lessonSummary = require('../utils/lessonSummary');
 const { requireVisibleCourse } = require('../utils/courseVisibility');
 const { ownedCourse, fail, auditAdmin } = require('../utils/dashboardAccess');
-const { UPLOAD_DIR } = require('../middleware/upload');
+const { signedFile, serveFile } = require('../utils/signedFiles');
+const { submissionFile } = require('./assignmentController');
 
 // The lesson type is decided on the server from the uploaded mimetype, never by the client.
 const TYPE_BY_MIME = {
@@ -163,8 +163,7 @@ const deleteLesson = asyncHandler(async (req, res) => {
 function lessonAccess(lesson, purpose, allowDraft = false) {
   let fileUrl = null;
   if (lesson.filePath && lesson.type !== 'link') {
-    const token = jwt.sign({ lessonId: String(lesson._id), purpose, allowDraft }, process.env.JWT_SECRET, { expiresIn: '5m' });
-    fileUrl = `/api/files/${token}`;
+    fileUrl = signedFile({ lessonId: String(lesson._id), purpose, allowDraft });
   }
   return { lesson: { ...lessonSummary(lesson), contentUrl: lesson.contentUrl }, fileUrl };
 }
@@ -222,6 +221,9 @@ const getFile = asyncHandler(async (req, res) => {
     return res.status(401).json({ message: 'This file link is invalid or has expired.' });
   }
 
+  if (payload.purpose === 'submission' && payload.submissionId && payload.viewerId) {
+    return serveFile(res, await submissionFile(payload));
+  }
   if (!['file', 'lesson-preview'].includes(payload.purpose) || !payload.lessonId) {
     return res.status(401).json({ message: 'This file link is invalid or has expired.' });
   }
@@ -237,32 +239,7 @@ const getFile = asyncHandler(async (req, res) => {
     return res.status(404).json({ message: 'File not found' });
   }
 
-  // basename plus resolve keeps the path inside uploads, even if the database
-  // ever held something like ../../.env.
-  const filePath = path.resolve(UPLOAD_DIR, path.basename(lesson.filePath));
-
-  // Inline so the browser can show the PDF or play the video instead of downloading it.
-  res.set('Content-Disposition', 'inline');
-  res.set('Cache-Control', 'private, no-store');
-
-  // Only this route relaxes the Helmet defaults so the frontend origin can embed
-  // the file. Every other route keeps the strict defaults.
-  res.set('Cross-Origin-Resource-Policy', 'cross-origin');
-  res.removeHeader('X-Frame-Options');
-
-  const frameAncestors = process.env.CLIENT_URL.split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean)
-    .join(' ');
-
-  res.set('Content-Security-Policy', `frame-ancestors ${frameAncestors}`);
-
-  // sendFile streams the file and supports Range requests, which video playback needs.
-  return res.sendFile(filePath, (error) => {
-    if (error && !res.headersSent) {
-      res.status(404).json({ message: 'File not found' });
-    }
-  });
+  return serveFile(res, lesson.filePath);
 });
 
 module.exports = {

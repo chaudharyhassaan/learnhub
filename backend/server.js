@@ -19,6 +19,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const sectionRoutes = require('./routes/sectionRoutes');
 const v2StoreRoutes = require('./routes/v2StoreRoutes');
+const learningRoutes = require('./routes/learningRoutes');
 const { CATEGORIES } = require('./utils/constants');
 
 // Fail fast and name the missing keys, so a bad .env file is easy to fix.
@@ -91,6 +92,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api', dashboardRoutes);
 app.use('/api', sectionRoutes);
 app.use('/api', v2StoreRoutes);
+app.use('/api', learningRoutes);
 
 // Later tasks mount their own route files here.
 // --------------------------------------------------------------------------

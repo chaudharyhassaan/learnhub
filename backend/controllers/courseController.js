@@ -16,6 +16,11 @@ const { published, requireVisibleCourse } = require('../utils/courseVisibility')
 const Section = require('../models/Section');
 const Wishlist = require('../models/Wishlist');
 const CartItem = require('../models/CartItem');
+const DailyActivity = require('../models/DailyActivity');
+const Assignment = require('../models/Assignment');
+const Submission = require('../models/Submission');
+const Quiz = require('../models/Quiz');
+const QuizAttempt = require('../models/QuizAttempt');
 
 // Why: a user search is plain text, so regex symbols must be escaped before
 // they reach the database. Otherwise "c++" or "(" would break the query.
@@ -177,15 +182,23 @@ const deleteCourse = asyncHandler(async (req, res) => {
   }
 
   // Cascade: remove lesson files first, then the records that point at the course.
-  const lessons = await Lesson.find({ course: course._id });
-
-  await Lesson.deleteMany({ course: course._id });
-  for (const storedName of new Set(lessons.map(lesson => lesson.filePath))) {
-    await removeUnusedFile(storedName);
-  }
+  const related = { course: course._id };
+  const [lessonFiles, assignmentIds, quizIds] = await Promise.all([
+    Lesson.distinct('filePath', related), Assignment.distinct('_id', related), Quiz.distinct('_id', related),
+  ]);
+  const submissionFilter = { assignment: { $in: assignmentIds } };
+  const submissionFiles = await Submission.distinct('filePath', submissionFilter);
+  await Promise.all([
+    Lesson.deleteMany(related), Submission.deleteMany(submissionFilter),
+    QuizAttempt.deleteMany({ quiz: { $in: quizIds } }),
+  ]);
+  for (const name of new Set([...lessonFiles, ...submissionFiles])) await removeUnusedFile(name);
   await Enrollment.deleteMany({ course: course._id });
   await Promise.all([
     Section.deleteMany({ course: course._id }),
+    DailyActivity.deleteMany(related),
+    Assignment.deleteMany(related),
+    Quiz.deleteMany(related),
     Wishlist.deleteMany({ course: course._id }),
     CartItem.deleteMany({ course: course._id }),
     Review.deleteMany({ course: course._id }),

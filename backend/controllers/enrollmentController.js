@@ -2,10 +2,10 @@ const Course = require('../models/Course');
 const Lesson = require('../models/Lesson');
 const Enrollment = require('../models/Enrollment');
 const asyncHandler = require('../utils/asyncHandler');
-const recalculateProgress = require('../utils/progress');
 const notify = require('../utils/notify');
 const courseMetrics = require('../utils/courseMetrics');
 const { published } = require('../utils/courseVisibility');
+const { saveLessonProgress } = require('../utils/certificates');
 
 // Why: the my-courses card needs the same small course shape in both endpoints.
 function shapeCourse(course, lessonCount) {
@@ -141,43 +141,15 @@ const updateLessonProgress = asyncHandler(async (req, res) => {
   const { courseId, lessonId } = req.params;
   const completed = req.body.completed;
 
-  // The student filter is part of every query, so one student can never touch
-  // another student's progress.
-  const enrollment = await Enrollment.findOne({
-    student: req.user.id,
-    course: courseId,
-  });
+  const course = await Course.findOne({ _id: courseId, ...published }).select('title');
+  if (!course) return res.status(404).json({ message: 'Course not found' });
 
-  if (!enrollment) {
-    return res.status(404).json({ message: 'You are not enrolled in this course.' });
-  }
-  if (!await Course.exists({ _id: courseId, ...published })) {
-    return res.status(404).json({ message: 'Course not found' });
-  }
+  const lessonIds = await Lesson.distinct('_id', { course: courseId });
+  const lesson = lessonIds.find(id => String(id) === lessonId.toLowerCase());
+  if (!lesson) return res.status(404).json({ message: 'Lesson not found' });
 
-  // The course check makes sure the lesson really belongs to this course.
-  const lesson = await Lesson.findOne({ _id: lessonId, course: courseId }).select('_id');
-
-  if (!lesson) {
-    return res.status(404).json({ message: 'Lesson not found' });
-  }
-
-  // $addToSet and $pull keep completedLessons free of duplicates.
-  await Enrollment.updateOne(
-    { _id: enrollment._id, student: req.user.id },
-    completed
-      ? { $addToSet: { completedLessons: lesson._id } }
-      : { $pull: { completedLessons: lesson._id } }
-  );
-
-  const updated = await Enrollment.findById(enrollment._id);
-
-  if (!updated) {
-    return res.status(404).json({ message: 'You are not enrolled in this course.' });
-  }
-
-  await recalculateProgress(updated);
-  await updated.save();
+  const updated = await saveLessonProgress({ course: courseId, student: req.user.id }, lessonIds, lesson, completed, course);
+  if (!updated) return res.status(404).json({ message: 'You are not enrolled in this course.' });
 
   return res.status(200).json({ progress: updated.progress, completed });
 });
