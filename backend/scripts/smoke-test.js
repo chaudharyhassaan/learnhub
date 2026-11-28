@@ -7,7 +7,9 @@ if (!process.argv.includes('--env-only')) require('dotenv').config({
 
 const BASE_URL = process.env.SMOKE_BASE_URL || 'http://localhost:5000/api';
 const DASHBOARD_BASE_URL = process.env.SMOKE_DASHBOARD_BASE_URL || 'http://localhost:5001/api';
+const V2_BASE_URL = process.env.SMOKE_V2_BASE_URL || 'http://localhost:5002/api';
 const dashboardSmoke = require('./dashboard-smoke');
+const dashboardV2Smoke = require('./dashboard-v2-smoke');
 const ORIGIN = new URL(BASE_URL).origin;
 const ADMIN_EMAIL = process.env.SMOKE_ADMIN_EMAIL || process.env.SEED_ADMIN_EMAIL || '';
 const ADMIN_PASSWORD =
@@ -106,8 +108,10 @@ async function api(method, path, options = {}, baseUrl = BASE_URL) {
 
 async function run() {
   assert(ADMIN_EMAIL && ADMIN_PASSWORD, 'Provide the smoke admin credentials in the process environment.');
-  assert(new URL(BASE_URL).origin !== new URL(DASHBOARD_BASE_URL).origin,
-    'Use a second backend instance for the dashboard smoke checks.');
+  const origins = [BASE_URL, DASHBOARD_BASE_URL, V2_BASE_URL].map(url => new URL(url).origin);
+  assert(new Set(origins).size === 3, 'Use three backend instances to keep separate smoke request quotas.');
+  const v2Health = await api('GET', '/health', {}, V2_BASE_URL);
+  assertStatus(v2Health, 200, 'v2 smoke backend health');
   const dashboardHealth = await api('GET', '/health', {}, DASHBOARD_BASE_URL);
   assertStatus(dashboardHealth, 200, 'dashboard smoke backend health');
   const primaryHealth = await api('GET', '/health');
@@ -330,7 +334,7 @@ async function run() {
         title: 'Smoke Test Course',
         description: 'A course created by the smoke test to check the main flows.',
         category: 'Programming',
-        price: 25,
+        price: 0,
         thumbnail: 'https://example.com/smoke.png',
       },
     });
@@ -966,6 +970,10 @@ async function run() {
     api: (method, path, options) => api(method, path, options, DASHBOARD_BASE_URL),
     test, assert, assertStatus, context, runId: RUN_ID,
   });
+  await dashboardV2Smoke({
+    api: (method, path, options) => api(method, path, options, V2_BASE_URL),
+    test, assert, assertStatus, context, runId: RUN_ID,
+  });
 
   await test('DELETE /api/admin/users/:id student', async () => {
     const res = await api('DELETE', `/admin/users/${requireContext('studentId')}`, {
@@ -1086,7 +1094,7 @@ run()
   .catch((error) => {
     console.error('');
     console.error(`Could not run the smoke test: ${error.message}`);
-    console.error(`Smoke API URLs: ${BASE_URL} and ${DASHBOARD_BASE_URL}`);
+    console.error(`Smoke API URLs: ${BASE_URL}, ${DASHBOARD_BASE_URL}, and ${V2_BASE_URL}`);
     process.exitCode = 1;
   })
   .finally(async () => {

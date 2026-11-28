@@ -9,6 +9,14 @@ const Message = require('../models/Message');
 const Notification = require('../models/Notification');
 const Evaluation = require('../models/Evaluation');
 const LearningPath = require('../models/LearningPath');
+const DailyActivity = require('../models/DailyActivity');
+const QuizAttempt = require('../models/QuizAttempt');
+const Submission = require('../models/Submission');
+const CartItem = require('../models/CartItem');
+const Wishlist = require('../models/Wishlist');
+const LibraryFile = require('../models/LibraryFile');
+const LibraryFolder = require('../models/LibraryFolder');
+const removeUnusedFile = require('../utils/sharedFiles');
 const asyncHandler = require('../utils/asyncHandler');
 const logAdminAction = require('../utils/audit');
 
@@ -105,8 +113,19 @@ const deleteUser = asyncHandler(async (req, res) => {
   const email = user.email;
 
   // Students lose their enrollment records with the account.
+  const [submissionNames, libraryNames] = await Promise.all([
+    Submission.distinct('filePath', { student: user._id }),
+    LibraryFile.distinct('storedName', { instructor: user._id }),
+  ]);
   await Promise.all([
     Enrollment.deleteMany({ student: user._id }),
+    DailyActivity.deleteMany({ student: user._id }),
+    QuizAttempt.deleteMany({ student: user._id }),
+    Submission.deleteMany({ student: user._id }),
+    CartItem.deleteMany({ student: user._id }),
+    Wishlist.deleteMany({ student: user._id }),
+    LibraryFile.deleteMany({ instructor: user._id }),
+    LibraryFolder.deleteMany({ instructor: user._id }),
     Review.deleteMany({ student: user._id }),
     Evaluation.deleteMany({ student: user._id }),
     Message.deleteMany({ $or: [{ sender: user._id }, { recipient: user._id }] }),
@@ -115,6 +134,7 @@ const deleteUser = asyncHandler(async (req, res) => {
     Group.updateMany({ members: user._id }, { $pull: { members: user._id } }),
   ]);
   await user.deleteOne();
+  for (const name of new Set([...submissionNames, ...libraryNames])) await removeUnusedFile(name);
 
   await logAdminAction(req, 'delete_user', 'User', user._id, `Deleted user ${email}`);
 

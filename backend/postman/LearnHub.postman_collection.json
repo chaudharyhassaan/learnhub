@@ -145,6 +145,34 @@
     {
       "key": "newPassword",
       "value": ""
+    },
+    {
+      "key": "sectionId",
+      "value": ""
+    },
+    {
+      "key": "quizId",
+      "value": ""
+    },
+    {
+      "key": "assignmentId",
+      "value": ""
+    },
+    {
+      "key": "submissionId",
+      "value": ""
+    },
+    {
+      "key": "folderId",
+      "value": ""
+    },
+    {
+      "key": "libraryFileId",
+      "value": ""
+    },
+    {
+      "key": "dueAt",
+      "value": ""
     }
   ],
   "item": [
@@ -3103,6 +3131,1145 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"currentPassword\": \"{{currentPassword}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard v2",
+      "description": "Run individual requests with disposable records. Public catalogue reads also accept the student token for cart and wishlist flags. Checkout uses demo payments.",
+      "item": [
+        {
+          "name": "PATCH /courses/:id/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/courses/{{courseId}}/status",
+            "description": "Publish or unpublish a course (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /courses/:id/content",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/courses/{{courseId}}/content",
+            "description": "Read sections, lesson summaries, and activity counts (Public or draft owner/admin).",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /courses/:courseId/sections",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/{{courseId}}/sections",
+            "description": "Create a section (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Foundations\",\n  \"description\": \"Start here.\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /sections/:id",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/sections/{{sectionId}}",
+            "description": "Edit a section (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"First steps\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /sections/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/sections/{{sectionId}}",
+            "description": "Delete an empty section (Owner/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /courses/:courseId/sections/reorder",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/courses/{{courseId}}/sections/reorder",
+            "description": "Reorder all sections of a course (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    \"{{sectionId}}\"\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /sections/:id/lessons/reorder",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/sections/{{sectionId}}/lessons/reorder",
+            "description": "Reorder all lessons of a section (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    \"{{lessonId}}\"\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /lessons/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/lessons/{{lessonId}}",
+            "description": "Edit lesson metadata and section (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated lesson\",\n  \"sectionId\": \"{{sectionId}}\",\n  \"isPreview\": true,\n  \"durationMinutes\": 25\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /lessons/:id/preview",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/lessons/{{lessonId}}/preview",
+            "description": "Open a published preview (Public).",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /wishlist",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/wishlist",
+            "description": "Read the current wishlist (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /wishlist",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/wishlist",
+            "description": "Add a course to the wishlist (Student).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseId}}\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /wishlist/:courseId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/wishlist/{{courseId}}",
+            "description": "Remove a course from the wishlist (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /cart",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cart",
+            "description": "Read the current cart and total (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /cart",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/cart",
+            "description": "Add an eligible paid course to the cart (Student).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseId}}\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /cart/:courseId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/cart/{{courseId}}",
+            "description": "Remove a course from the cart (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /checkout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/checkout",
+            "description": "Create a demo order and enrollments (Student).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseIds\": [\n    \"{{courseId}}\"\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /orders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders",
+            "description": "Read the student's demo orders (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /instructor/sales",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/instructor/sales",
+            "description": "Read order totals and recent sales (Instructor/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /courses/:courseId/quizzes",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/{{courseId}}/quizzes",
+            "description": "Create a course quiz (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Check your knowledge\",\n  \"questions\": [\n    {\n      \"text\": \"Which option is correct?\",\n      \"options\": [\n        \"A\",\n        \"B\"\n      ],\n      \"correctIndex\": 0\n    }\n  ],\n  \"passMark\": 60\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /quizzes/:id",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/quizzes/{{quizId}}",
+            "description": "Edit a quiz (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Check your knowledge\",\n  \"questions\": [\n    {\n      \"text\": \"Which option is correct?\",\n      \"options\": [\n        \"A\",\n        \"B\"\n      ],\n      \"correctIndex\": 0\n    }\n  ],\n  \"passMark\": 60\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /quizzes/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/quizzes/{{quizId}}",
+            "description": "Delete a quiz and its attempts (Owner/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /quizzes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/quizzes?courseId={{courseId}}",
+            "description": "List managed quizzes and attempt statistics (Instructor/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /quizzes/:id/attempts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/quizzes/{{quizId}}/attempts",
+            "description": "Read quiz attempts (Owner/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /my-quizzes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/my-quizzes",
+            "description": "Read enrolled quizzes without answer keys (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /quizzes/:id/attempts",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/quizzes/{{quizId}}/attempts",
+            "description": "Score and record a quiz attempt (Enrolled student).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": [\n    0\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /courses/:courseId/assignments",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/{{courseId}}/assignments",
+            "description": "Create an assignment (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Course exercise\",\n  \"description\": \"Explain your approach.\",\n  \"dueAt\": \"{{dueAt}}\",\n  \"maxScore\": 100\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /assignments/:id",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/assignments/{{assignmentId}}",
+            "description": "Edit an assignment (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Course exercise\",\n  \"description\": \"Explain your approach.\",\n  \"dueAt\": \"{{dueAt}}\",\n  \"maxScore\": 100\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /assignments/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/assignments/{{assignmentId}}",
+            "description": "Delete an assignment and submissions (Owner/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /assignments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/assignments?courseId={{courseId}}",
+            "description": "List managed assignments and submission counts (Instructor/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /my-assignments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/my-assignments",
+            "description": "Read enrolled assignments and statuses (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /assignments/:id/submit",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/assignments/{{assignmentId}}/submit",
+            "description": "Submit text and an optional file (Enrolled student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "text",
+                  "value": "My solution",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /assignments/:id/submissions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/assignments/{{assignmentId}}/submissions",
+            "description": "Read assignment submissions (Owner/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /submissions/:id/grade",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/submissions/{{submissionId}}/grade",
+            "description": "Grade a submission (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 85,\n  \"feedback\": \"Good explanation.\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /submissions/:id/access",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/submissions/{{submissionId}}/access",
+            "description": "Issue a private submission link (Submitter or owner/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /student/overview",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/student/overview?period=week",
+            "description": "Read stats, achievements, courses, groups, and upcoming work (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /student/tracking",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/student/tracking",
+            "description": "Read learning metrics by course (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /browse",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/browse",
+            "description": "Read recommendations and best sellers (Public or student).",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /my-certificates",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/my-certificates",
+            "description": "List earned certificates (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /my-certificates/:courseId",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/my-certificates/{{courseId}}",
+            "description": "Read one earned certificate (Student).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /library/folders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/library/folders",
+            "description": "List accessible folders (Instructor/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /library/folders",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/library/folders",
+            "description": "Create a folder (Instructor/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Handouts\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /library/folders/:id",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/library/folders/{{folderId}}",
+            "description": "Rename or move a folder (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Course resources\",\n  \"parentId\": null\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /library/folders/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/library/folders/{{folderId}}",
+            "description": "Delete an empty folder (Owner/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /library/files",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/library/files?folderId={{folderId}}",
+            "description": "List accessible files (Instructor/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /library/files",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/library/files",
+            "description": "Upload a library file (Instructor/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "folderId",
+                  "value": "{{folderId}}",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /library/files/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/library/files/{{libraryFileId}}",
+            "description": "Rename or move a file (Owner/admin).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originalName\": \"Updated handout.pdf\",\n  \"folderId\": null\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /library/files/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/library/files/{{libraryFileId}}",
+            "description": "Delete a library record and clean up an unused file (Owner/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /library/files/:id/access",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/library/files/{{libraryFileId}}/access",
+            "description": "Issue a private library link (Owner/admin).",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{instructorToken}}"
+                }
+              ]
             }
           },
           "response": []

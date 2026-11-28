@@ -10,6 +10,8 @@ const Lesson = require('./models/Lesson');
 const Enrollment = require('./models/Enrollment');
 const AuditLog = require('./models/AuditLog');
 const { collections, seedDashboard } = require('./seedDashboard');
+const { collections: v2Collections, seedV2 } = require('./seedV2');
+const crypto = require('node:crypto');
 
 // Seeding deletes everything, so production needs an explicit opt in.
 if (process.env.NODE_ENV === 'production' && !process.argv.includes('--force')) {
@@ -237,6 +239,7 @@ async function seed() {
     Enrollment.deleteMany({}),
     AuditLog.deleteMany({}),
     ...collections.map(model => model.deleteMany({})),
+    ...v2Collections.map(model => model.deleteMany({})),
   ]);
 
   const admin = await User.create({
@@ -274,6 +277,9 @@ async function seed() {
       level: levels[courses.length],
       durationHours: 2 + courses.length / 2,
       originalPrice: data.price ? data.price + 20 : 0,
+      language: 'English',
+      subtitles: ['English', 'Urdu'],
+      learningOutcomes: ['Apply the core techniques in a practical exercise.', 'Use feedback to improve your work.'],
       instructor: instructors[data.instructorIndex]._id,
     });
 
@@ -305,11 +311,16 @@ async function seed() {
       sessionCount: data.completed ? Math.max(1, data.completed - 1) : 0,
       lastAccessedAt: data.completed ? new Date(now.getTime() - index * 3600000) : undefined,
       createdAt: new Date(now.getTime() - index * 86400000),
+      ...(data.completed === courseLessons.length ? {
+        completedAt: new Date(now.getTime() - index * 86400000),
+        certificateCode: crypto.randomBytes(5).toString('hex').toUpperCase(),
+      } : {}),
     };
   });
 
   await Enrollment.insertMany(enrollmentDocs);
   await seedDashboard({ instructors, students, courses, enrollments: enrollmentDocs, now });
+  await seedV2({ instructors, students, courses, enrollments: enrollmentDocs, now });
 
   console.log('');
   console.log('Demo accounts:');

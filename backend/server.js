@@ -20,6 +20,7 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const sectionRoutes = require('./routes/sectionRoutes');
 const v2StoreRoutes = require('./routes/v2StoreRoutes');
 const learningRoutes = require('./routes/learningRoutes');
+const libraryRoutes = require('./routes/libraryRoutes');
 const { CATEGORIES } = require('./utils/constants');
 
 // Fail fast and name the missing keys, so a bad .env file is easy to fix.
@@ -46,8 +47,14 @@ app.use(helmet());
 const allowedOrigins = process.env.CLIENT_URL.split(',').map((origin) => origin.trim());
 app.use(cors({ origin: allowedOrigins }));
 
-// The API only accepts JSON, so a small limit is enough and blocks huge payloads.
-app.use(express.json({ limit: '10kb' }));
+// Only quiz authoring needs space for up to 20 multibyte questions and options.
+const parseQuiz = express.json({ limit: '192kb' });
+const parseJSON = express.json({ limit: '10kb' });
+app.use((req, res, next) => {
+  const quizWrite = (req.method === 'POST' && /^\/api\/courses\/[^/]+\/quizzes\/?$/i.test(req.path)) ||
+    (req.method === 'PUT' && /^\/api\/quizzes\/[^/]+\/?$/i.test(req.path));
+  return (quizWrite ? parseQuiz : parseJSON)(req, res, next);
+});
 
 // Removes $ and . from request input, which stops common NoSQL injection attempts.
 app.use(mongoSanitize());
@@ -93,6 +100,7 @@ app.use('/api', dashboardRoutes);
 app.use('/api', sectionRoutes);
 app.use('/api', v2StoreRoutes);
 app.use('/api', learningRoutes);
+app.use('/api', libraryRoutes);
 
 // Later tasks mount their own route files here.
 // --------------------------------------------------------------------------

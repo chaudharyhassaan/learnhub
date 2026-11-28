@@ -275,9 +275,9 @@ messaging, notifications, evaluations, learning paths, search and profile settin
 Phase 2 adds demo fixtures, Postman examples and dashboard smoke checks. The original
 frontend and deployment preparation already landed on main before this branch.
 
-Run the smoke suite against two fresh local backend instances with the same database
-and JWT secret, on ports 5000 and 5001. The separate request quotas keep production
-rate limiting intact. Override the URLs with SMOKE_BASE_URL and SMOKE_DASHBOARD_BASE_URL
+Run the smoke suite against three fresh local backend instances with the same database
+and JWT secret, on ports 5000, 5001, and 5002. The separate request quotas keep production
+rate limiting intact. Override the URLs with SMOKE_BASE_URL, SMOKE_DASHBOARD_BASE_URL, and SMOKE_V2_BASE_URL
 if needed. Use a dedicated demo database for seeding and smoke checks. Seed resets
 all demo collections. The demo event times follow Asia/Karachi.
 
@@ -288,7 +288,7 @@ With configuration already in the process environment, run these in backend/:
 - Smoke: npm.cmd run test:smoke -- --env-only (provide SMOKE_ADMIN_EMAIL and SMOKE_ADMIN_PASSWORD,
   or the matching seed administrator variables, in the shell).
 
-The --env-only option skips dotenv file loading. Stop both API instances once the suite finishes.
+The --env-only option skips dotenv file loading. Stop all three API instances once the suite finishes.
 
 The owner confirmed that seeding and the full smoke suite passed. The enhancement
 frontend now includes the role-based shell, instructor metrics and tools, student
@@ -299,3 +299,12 @@ frontend build and lint from frontend/ with npm.cmd.
 The instructor and student dashboard captures are in docs/screenshots/. They use
 the demo accounts on the running local API. That API returned empty calendar and
 group results during capture.
+
+## Dashboard v2 backend
+
+The dashboard-v2 branch adds 48 API routes for publishing, sections, demo purchases,
+quizzes, assignments, activity, achievements, certificates, browse, and the instructor
+library. The frontend is scheduled separately. The seed and smoke suite were updated
+but require owner-led Atlas verification. The v2 smoke checks use a third backend
+instance for a separate request quota, with the same database, JWT secret and uploads
+directory as the other smoke instances.

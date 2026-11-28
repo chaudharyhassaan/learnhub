@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 
 const Course = require('../models/Course');
 const Lesson = require('../models/Lesson');
@@ -14,6 +15,7 @@ const { requireVisibleCourse } = require('../utils/courseVisibility');
 const { ownedCourse, fail, auditAdmin } = require('../utils/dashboardAccess');
 const { signedFile, serveFile } = require('../utils/signedFiles');
 const { submissionFile } = require('./assignmentController');
+const { libraryFile } = require('./libraryController');
 
 // The lesson type is decided on the server from the uploaded mimetype, never by the client.
 const TYPE_BY_MIME = {
@@ -79,20 +81,25 @@ const createLesson = asyncHandler(async (req, res) => {
       fail(400, 'Choose one source: an upload, a library file, or a link.');
     }
     const section = await sectionFor(course._id, sectionId);
-    const library = libraryFileId
-      ? await LibraryFile.findOne({ _id: libraryFileId, instructor: course.instructor }).lean()
-      : null;
-    if (libraryFileId && !library) fail(404, 'Library file not found.');
     const latest = await Lesson.findOne({ course: course._id, section }).sort({ order: -1 }).select('order').lean();
-    const mimeType = req.file?.mimetype || library?.mimeType || '';
-    lesson = await Lesson.create({
-      course: course._id, title, section, isPreview, durationMinutes, contentUrl, mimeType,
-      type: mimeType ? TYPE_BY_MIME[mimeType] : 'link',
-      filePath: req.file?.filename || library?.storedName || '',
-      originalName: req.file?.originalname || library?.originalName || '',
-      size: req.file?.size ?? library?.size ?? 0,
-      order: (latest?.order ?? 0) + 1,
-    });
+    const metadata = { course: course._id, title, section, isPreview, durationMinutes,
+      contentUrl: contentUrl || '', order: (latest?.order ?? 0) + 1 };
+    if (libraryFileId) {
+      // A write to the source record serializes attachment with library deletion.
+      lesson = await mongoose.connection.transaction(async session => {
+        const library = await LibraryFile.findOneAndUpdate(
+          { _id: libraryFileId, instructor: course.instructor },
+          { $currentDate: { updatedAt: true } }, { session, timestamps: false }
+        ).lean();
+        if (!library) fail(404, 'Library file not found.');
+        const [attached] = await Lesson.create([{ ...metadata, type: TYPE_BY_MIME[library.mimeType],
+          filePath: library.storedName, originalName: library.originalName, mimeType: library.mimeType, size: library.size }], { session });
+        return attached;
+      });
+    } else {
+      lesson = await Lesson.create({ ...metadata, type: req.file ? TYPE_BY_MIME[req.file.mimetype] : 'link',
+        filePath: req.file?.filename, originalName: req.file?.originalname, mimeType: req.file?.mimetype, size: req.file?.size });
+    }
   } catch (error) {
     // Do not leave an orphan file behind when the database rejects the lesson.
     await removeUploadedFile();
@@ -223,6 +230,9 @@ const getFile = asyncHandler(async (req, res) => {
 
   if (payload.purpose === 'submission' && payload.submissionId && payload.viewerId) {
     return serveFile(res, await submissionFile(payload));
+  }
+  if (payload.purpose === 'library' && payload.fileId && payload.viewerId) {
+    return serveFile(res, await libraryFile(payload));
   }
   if (!['file', 'lesson-preview'].includes(payload.purpose) || !payload.lessonId) {
     return res.status(401).json({ message: 'This file link is invalid or has expired.' });

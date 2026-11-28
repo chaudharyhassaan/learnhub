@@ -174,6 +174,63 @@ Protected requests use `Authorization: Bearer <token>`.
 | PUT | `/api/me` | Signed in | Update name and headline. |
 | PUT | `/api/me/password` | Signed in | Change password after verifying the current one. |
 
+### Dashboard v2 API
+
+| Method | Path | Role | Description |
+| --- | --- | --- | --- |
+| PATCH | `/api/courses/:id/status` | Owner/admin | Publish or unpublish a course. |
+| GET | `/api/courses/:id/content` | Public or draft owner/admin | Read sections, lesson summaries, and activity counts. |
+| POST | `/api/courses/:courseId/sections` | Owner/admin | Create a section. |
+| PUT | `/api/sections/:id` | Owner/admin | Edit a section. |
+| DELETE | `/api/sections/:id` | Owner/admin | Delete an empty section. |
+| PATCH | `/api/courses/:courseId/sections/reorder` | Owner/admin | Reorder all sections of a course. |
+| PATCH | `/api/sections/:id/lessons/reorder` | Owner/admin | Reorder all lessons of a section. |
+| PATCH | `/api/lessons/:id` | Owner/admin | Edit lesson metadata and section. |
+| GET | `/api/lessons/:id/preview` | Public | Open a published preview. |
+| GET | `/api/wishlist` | Student | Read the current wishlist. |
+| POST | `/api/wishlist` | Student | Add a course to the wishlist. |
+| DELETE | `/api/wishlist/:courseId` | Student | Remove a course from the wishlist. |
+| GET | `/api/cart` | Student | Read the current cart and total. |
+| POST | `/api/cart` | Student | Add an eligible paid course to the cart. |
+| DELETE | `/api/cart/:courseId` | Student | Remove a course from the cart. |
+| POST | `/api/checkout` | Student | Create a demo order and enrollments. |
+| GET | `/api/orders` | Student | Read the student's demo orders. |
+| GET | `/api/instructor/sales` | Instructor/admin | Read order totals and recent sales. |
+| POST | `/api/courses/:courseId/quizzes` | Owner/admin | Create a course quiz. |
+| PUT | `/api/quizzes/:id` | Owner/admin | Edit a quiz. |
+| DELETE | `/api/quizzes/:id` | Owner/admin | Delete a quiz and its attempts. |
+| GET | `/api/quizzes` | Instructor/admin | List managed quizzes and attempt statistics. |
+| GET | `/api/quizzes/:id/attempts` | Owner/admin | Read quiz attempts. |
+| GET | `/api/my-quizzes` | Student | Read enrolled quizzes without answer keys. |
+| POST | `/api/quizzes/:id/attempts` | Enrolled student | Score and record a quiz attempt. |
+| POST | `/api/courses/:courseId/assignments` | Owner/admin | Create an assignment. |
+| PUT | `/api/assignments/:id` | Owner/admin | Edit an assignment. |
+| DELETE | `/api/assignments/:id` | Owner/admin | Delete an assignment and submissions. |
+| GET | `/api/assignments` | Instructor/admin | List managed assignments and submission counts. |
+| GET | `/api/my-assignments` | Student | Read enrolled assignments and statuses. |
+| POST | `/api/assignments/:id/submit` | Enrolled student | Submit text and an optional file. |
+| GET | `/api/assignments/:id/submissions` | Owner/admin | Read assignment submissions. |
+| PUT | `/api/submissions/:id/grade` | Owner/admin | Grade a submission. |
+| GET | `/api/submissions/:id/access` | Submitter or owner/admin | Issue a private submission link. |
+| GET | `/api/student/overview` | Student | Read stats, achievements, courses, groups, and upcoming work. |
+| GET | `/api/student/tracking` | Student | Read learning metrics by course. |
+| GET | `/api/browse` | Public or student | Read recommendations and best sellers. |
+| GET | `/api/my-certificates` | Student | List earned certificates. |
+| GET | `/api/my-certificates/:courseId` | Student | Read one earned certificate. |
+| GET | `/api/library/folders` | Instructor/admin | List accessible folders. |
+| POST | `/api/library/folders` | Instructor/admin | Create a folder. |
+| PUT | `/api/library/folders/:id` | Owner/admin | Rename or move a folder. |
+| DELETE | `/api/library/folders/:id` | Owner/admin | Delete an empty folder. |
+| GET | `/api/library/files` | Instructor/admin | List accessible files. |
+| POST | `/api/library/files` | Instructor/admin | Upload a library file. |
+| PATCH | `/api/library/files/:id` | Owner/admin | Rename or move a file. |
+| DELETE | `/api/library/files/:id` | Owner/admin | Delete a library record and clean up an unused file. |
+| GET | `/api/library/files/:id/access` | Owner/admin | Issue a private library link. |
+
+The public catalogue lists published courses and supports level, duration, price, and minimum-rating filters plus rating and student-count sorting. Catalogue reads accept optional authentication for student flags. Only free courses use direct enrollment. Paid courses use demo checkout (Demo payment, no real money).
+
+Atlas or a MongoDB replica set is required for checkout, heartbeat updates, and shared library attachments. Seeded library documents illustrate metadata and have no sample binaries.
+
 ## Security
 
 - bcryptjs hashes passwords before storage.
