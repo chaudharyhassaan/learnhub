@@ -39,10 +39,28 @@
 .lh-v2-section details summary, .lh-v2-check { min-height: var(--lh-target); display: flex; align-items: center; gap: var(--lh-space-8); cursor: pointer; }
 .lh-v2-check input { accent-color: var(--lh-espresso); }
 .lh-v2-lesson-row { flex-wrap: wrap; }
+.lh-v2-badges { padding: 0; margin: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr)); gap: var(--lh-space-12); }
+.lh-v2-badge { display: grid; align-content: start; gap: var(--lh-space-4); text-align: center; justify-items: center; }
+.lh-v2-badge-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--lh-espresso); background: var(--lh-sand); }
+.lh-v2-badge-icon[data-earned="false"] { background: var(--lh-bg); color: var(--lh-stone); border: var(--lh-border); }
+.lh-v2-badge small, .lh-v2-upcoming small { color: var(--lh-stone); display: block; }
+.lh-v2-leaderboard li { padding-block: var(--lh-space-8); }
+.lh-v2-leaderboard strong { margin-left: var(--lh-space-8); }
+.lh-v2-upcoming { text-align: left; }
+.lh-v2-upcoming svg { flex: 0 0 20px; }
+.lh-v2-certificate { align-items: center; text-align: center; padding: var(--lh-space-48); border: var(--lh-border); }
+.lh-v2-certificate svg { color: var(--lh-walnut); margin-bottom: var(--lh-space-16); }
+.lh-v2-actions [aria-pressed="true"] { background: var(--lh-sand); color: var(--lh-espresso); }
 @media (min-width: 992px) {
   .lh-v2-detail { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
   .lh-v2-editor { grid-template-columns: minmax(216px, 1fr) minmax(0, 3fr); }
-  .lh-v2-content { position: sticky; top: var(--lh-space-16); }
+  .lh-v2-detail > .lh-v2-content { position: sticky; top: var(--lh-space-16); }
+}
+@media print {
+  .lh-dashboard:has(.lh-v2-certificate) { display: block; }
+  .lh-dashboard:has(.lh-v2-certificate) :is(.lh-sidebar, .lh-topbar, .lh-no-print, .lh-skip-link) { display: none !important; }
+  .lh-dashboard:has(.lh-v2-certificate) .lh-dashboard-main { padding: 0; }
+  .lh-v2-certificate { box-shadow: none; break-inside: avoid; }
 }
 @media (max-width: 575.98px) {
   .lh-v2-content, .lh-v2-banner { padding: var(--lh-space-16); }

@@ -45,7 +45,7 @@ const links = {
 
 function NavigationLink({ item, onSelect }) {
   const [label, to, Icon] = item
-  return <NavLink to={to} end onClick={onSelect}><Icon size={20} aria-hidden="true" />{label}</NavLink>
+  return <NavLink to={to} end={!to.endsWith('/student/tracking')} onClick={onSelect}><Icon size={20} aria-hidden="true" />{label}</NavLink>
 }
 
 // Open a section automatically when a user lands on one of its pages.

@@ -1,64 +1,100 @@
-import usePageTitle from '../../utils/usePageTitle'
-import { Link, useNavigate } from 'react-router-dom'
-import EmptyState from '../../components/common/EmptyState'
+import { useCallback, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Award, Book, Calendar3, CheckCircle, ClipboardCheck, Clock, QuestionCircle } from 'react-bootstrap-icons'
+import BadgeIcon from '../../components/common/BadgeIcon'
 import ErrorState from '../../components/common/ErrorState'
+import FormField from '../../components/common/FormField'
 import LoadingState from '../../components/common/LoadingState'
 import PageHeader from '../../components/common/PageHeader'
-import StatItem from '../../components/common/StatItem'
-import StatRow from '../../components/common/StatRow'
 import { useAuth } from '../../context/AuthContext'
-import { getMyCourses } from '../../services/enrollmentService'
-import { getMyGroups } from '../../services/dashboardService'
+import { getStudentOverview } from '../../services/learningV2Service'
+import { formatDate } from '../../utils/format'
+import usePageTitle from '../../utils/usePageTitle'
 import Calendar from '../dashboard/Calendar'
 import GroupCards from '../dashboard/GroupCards'
 import useHomeData from '../public/useHomeData'
 import EnrolledCourses from './EnrolledCourses'
-import { completed, inProgress } from './progressFilters'
-import '../../styles/student.css'
 import '../dashboard/overview.css'
+import '../../styles/student.css'
 
-// Refetch enrollments on entry so the dashboard reflects changes from the viewer.
+function Statistics({ stats }) {
+  const averageMinutes = Math.round(stats.learningSeconds / Math.max(1, stats.inProgress + stats.completed) / 60)
+  const cards = [
+    ['In Progress', stats.inProgress, Book], ['Completed', stats.completed, CheckCircle],
+    ['Avg. Learning Time', averageMinutes + ' min per course', Clock],
+    ['Certificates Earned', stats.certificates, Award],
+  ]
+  return <div className="lh-metric-grid">{cards.map(([label, value, Icon]) => <article className="card lh-metric" key={label}>
+    <div><h3>{label}</h3><strong>{value}</strong></div>
+    <Icon size={28} aria-hidden="true" />
+  </article>)}</div>
+}
+
+function Achievements({ achievements }) {
+  const [expanded, setExpanded] = useState(false)
+  const { badges, leaderboard, points } = achievements
+  return <section className="card lh-v2-content lh-v2-section">
+    <div className="lh-section-heading"><h2>Achievements</h2><strong>{points} points</strong></div>
+    <h3>Badges Earned</h3>
+    <ul className="lh-v2-badges">{badges.map(badge => <BadgeIcon key={badge.key} badge={badge} />)}</ul>
+    <div className="lh-section-heading"><h3>Leaderboard</h3>
+      {leaderboard.rows.length > 0 && <button className="btn btn-text" type="button" aria-expanded={expanded}
+        onClick={() => setExpanded(current => !current)}>{expanded ? 'Show less' : 'View All'}</button>}
+    </div>
+    {leaderboard.courseTitle ? <p>{leaderboard.courseTitle} · Your rank {leaderboard.me.rank ?? 'unranked'} · {leaderboard.me.points} points</p>
+      : <p>Open an enrolled course to get started.</p>}
+    {expanded && <ol className="lh-v2-leaderboard">{leaderboard.rows.map((row, index) =>
+      <li key={index}>#{row.rank} {row.name} <strong>{row.points} points</strong></li>)}</ol>}
+  </section>
+}
+
+const eventIcons = { quiz: QuestionCircle, assignment: ClipboardCheck, event: Calendar3 }
+function Upcoming({ entries }) {
+  return <section className="card lh-v2-content">
+    <h2>Upcoming Events</h2>
+    {!entries.length && <p>No upcoming coursework or events.</p>}
+    <ul className="lh-dashboard-list">{entries.map((entry, index) => {
+      const Icon = eventIcons[entry.type] || Calendar3
+      return <li key={index}><Link className="btn btn-text lh-v2-upcoming" to={entry.link}>
+        <Icon aria-hidden="true" /><span><strong>{entry.title}</strong><small>{entry.courseTitle} · {formatDate(entry.dueAt)}</small></span>
+      </Link></li>
+    })}</ul>
+  </section>
+}
+
+// Calendar loading remains independent of the period selector.
 export default function StudentDashboard() {
   usePageTitle('Student dashboard')
   const { user } = useAuth()
-  const navigate = useNavigate()
-  const result = useHomeData(getMyCourses)
-  const groups = useHomeData(getMyGroups)
-  const courses = result.data?.courses
-  const continuing = courses?.filter(course => !completed(course)) || []
-  const finished = courses?.filter(completed) || []
-  return (
-    <div className="lh-overview-grid">
-      <div className="lh-student-page lh-overview-main">
-        <PageHeader title={`Welcome back, ${user.name.trim().split(/\s+/)[0]}`} description="Pick up where you left off." />
+  const [period, setPeriod] = useState('week')
+  const load = useCallback(() => getStudentOverview(period), [period])
+  const result = useHomeData(load)
+  const data = result.data
+  return <div className="lh-overview-grid">
+    <div className="lh-overview-main">
+      <PageHeader title={'Welcome back, ' + user.name.trim().split(/\s+/)[0]} description="Pick up where you left off." />
+      <section className="lh-v2-section"><div className="lh-section-heading"><h2>My Statistics</h2>
+        <FormField label="Period" as="select" value={period} onChange={event => setPeriod(event.target.value)}>
+          <option value="week">This Week</option><option value="month">This Month</option><option value="all">All time</option>
+        </FormField>
+      </div>
         {result.loading && <LoadingState variant="cards" />}
         {result.error && <ErrorState message={result.error} onRetry={result.retry} />}
-        {courses && <>
-          <StatRow>
-            <StatItem label="Enrolled" value={courses.length} />
-            <StatItem label="In progress" value={courses.filter(inProgress).length} />
-            <StatItem label="Completed" value={finished.length} />
-          </StatRow>
-          <section>
-            <div className="lh-student-heading">
-              <h2>Continue learning</h2>
-              {courses.length > 0 && <Link className="btn btn-text" to="/dashboard/student/courses">View all</Link>}
-            </div>
-            {courses.length ? <EnrolledCourses courses={[...continuing, ...finished].slice(0, 3)} /> : (
-              <EmptyState title="You have not enrolled in any course yet." message="Browse the catalogue to find a course."
-                actionLabel="Browse courses" onAction={() => navigate('/courses')} />
-            )}
-          </section>
-        </>}
-        <section>
-          <div className="lh-section-heading"><h2>My Groups</h2>
-            <Link className="btn btn-text" to="/dashboard/student/groups">View All</Link></div>
-          {groups.loading && <LoadingState variant="cards" />}
-          {groups.error && <ErrorState message={groups.error} onRetry={groups.retry} />}
-          {groups.data && <GroupCards groups={groups.data.groups.slice(0, 4)} />}
+        {data && <Statistics stats={data.stats} />}
+      </section>
+      {data && <>
+        <Achievements achievements={data.achievements} />
+        <section className="lh-v2-section">
+          <div className="lh-section-heading"><h2>My Courses</h2><Link className="btn btn-text" to="/dashboard/student/courses">View All</Link></div>
+          {data.courses.length ? <EnrolledCourses courses={data.courses.map(course => ({ course, progress: course.progress }))} />
+            : <div><p>No enrollments yet.</p><Link className="btn btn-outline-primary" to="/dashboard/student/browse">Browse Courses</Link></div>}
         </section>
-      </div>
-      <div><Calendar compact /></div>
+        <section className="lh-v2-section">
+          <div className="lh-section-heading"><h2>My Groups</h2><Link className="btn btn-text" to="/dashboard/student/groups">View All</Link></div>
+          <GroupCards groups={data.groups} />
+        </section>
+      </>}
     </div>
-  )
+    <aside className="lh-v2-section"><Calendar compact />{data && <Upcoming entries={data.upcoming} />}</aside>
+  </div>
 }

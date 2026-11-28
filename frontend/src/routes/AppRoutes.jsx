@@ -33,6 +33,9 @@ const CourseDetail = lazy(() => import('../pages/public/CourseDetail'))
 const Cart = lazy(() => import('../pages/student/Cart'))
 const CartSuccess = lazy(() => import('../pages/student/Cart').then(module => ({ default: module.CartSuccess })))
 const Wishlist = lazy(() => import('../pages/student/Wishlist'))
+const StudentAssignments = lazy(() => import('../pages/student/StudentAssignments'))
+const StudentTracking = lazy(() => import('../pages/student/StudentTracking'))
+const Certificates = lazy(() => import('../pages/student/Certificates'))
 
 function CourseDetailLayout() {
   const { user } = useAuth()
@@ -88,6 +91,9 @@ export default function AppRoutes() {
             <Route path="/dashboard/student/wishlist" element={<Wishlist />} />
             <Route path="/dashboard/student/cart" element={<Cart />} />
             <Route path="/dashboard/student/cart/success/:id" element={<CartSuccess />} />
+            <Route path="/dashboard/student/assignments" element={<StudentAssignments />} />
+            <Route path="/dashboard/student/tracking/:tab?" element={<StudentTracking />} />
+            <Route path="/dashboard/student/certificates/:id?" element={<Certificates />} />
             <Route path="/dashboard/student/groups" element={<StudentGroups />} />
             <Route path="/learn/:courseId" element={<LessonViewer />} />
           </Route>

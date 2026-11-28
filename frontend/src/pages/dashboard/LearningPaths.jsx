@@ -68,8 +68,8 @@ function PathEditor({ path, close, refresh }) {
   </form>
 }
 
-export default function LearningPaths() {
-  usePageTitle('Learning Path')
+export default function LearningPaths({ embedded = false }) {
+  usePageTitle(embedded ? 'Track Progress' : 'Learning Path')
   const { user } = useAuth()
   const result = useHomeData(getLearningPaths)
   const action = useDashboardAction()
@@ -82,8 +82,8 @@ export default function LearningPaths() {
     result.retry()
   }
   return <div className="lh-tool-page">
-    <PageHeader title="Learning Path" action={manager && <button className="btn btn-outline-primary" type="button"
-      onClick={() => setEditing({})}>Create path</button>} />
+    {embedded ? <h2>Learning Path</h2> : <PageHeader title="Learning Path" action={manager && <button className="btn btn-outline-primary" type="button"
+      onClick={() => setEditing({})}>Create path</button>} />}
     {result.loading && <LoadingState />}
     {result.error && <ErrorState message={result.error} onRetry={result.retry} />}
     {result.data?.paths.length === 0 && <p>No learning paths yet.</p>}
