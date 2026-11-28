@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Book, Bookshelf, BoxArrowRight, Calendar3, ChevronDown, Diagram3, Gear, GraphUp, Grid, Inbox, People, QuestionCircle, ClipboardCheck } from 'react-bootstrap-icons'
+import { Book, Bookshelf, BoxArrowRight, Calendar3, ChevronDown, Diagram3, Gear, GraphUp, Grid, Inbox, People, QuestionCircle, ClipboardCheck, Compass, Folder2, Heart } from 'react-bootstrap-icons'
 import Wordmark from './Wordmark'
 
 const inbox = ['Inbox', '/dashboard/inbox', Inbox]
@@ -13,13 +13,22 @@ const footer = [
 const links = {
   student: [
     ['Dashboard', '/dashboard/student', Grid], inbox,
-    ['My Courses', '/dashboard/student/courses', Book], schedule, paths,
+    ['Browse Courses', '/dashboard/student/browse', Compass],
+    ['My Courses', [
+      ['In Progress', '/dashboard/student/courses/in-progress', Book],
+      ['Completed', '/dashboard/student/courses/completed', ClipboardCheck],
+      ['Wishlist', '/dashboard/student/wishlist', Heart],
+    ], Book],
+    ['Assignments', '/dashboard/student/assignments', ClipboardCheck], schedule,
+    ['Track Progress', '/dashboard/student/tracking', GraphUp],
   ],
   instructor: [
     ['Dashboard', '/dashboard/instructor', Grid], inbox,
     ['Course Builder', [
       ['My Courses', '/dashboard/instructor/courses', Bookshelf],
-      ['Create Course', '/dashboard/instructor/courses/new', Book],
+      ['Quiz', '/dashboard/instructor/quizzes', QuestionCircle],
+      ['Assignments', '/dashboard/instructor/assignments', ClipboardCheck],
+      ['Files and Folders', '/dashboard/instructor/library', Folder2],
     ], Bookshelf],
     ['Evaluate Students', '/dashboard/instructor/evaluate', ClipboardCheck], schedule, paths,
     ['Tracking', [
@@ -45,7 +54,8 @@ function NavigationGroup({ item, onSelect }) {
   const { pathname } = useLocation()
   const [expanded, setExpanded] = useState(null)
   const active = links.some(([, path]) => path === pathname) ||
-    (label === 'Course Builder' && /^\/dashboard\/instructor\/courses\/.+\/edit$/.test(pathname))
+    (label === 'Course Builder' && pathname.startsWith('/dashboard/instructor/courses/')) ||
+    (label === 'My Courses' && pathname === '/dashboard/student/courses')
   const open = expanded?.pathname === pathname ? expanded.open : active
   return <div>
     <button className="lh-nav-group" type="button" aria-expanded={open} onClick={() => setExpanded({ pathname, open: !open })}>

@@ -8,14 +8,17 @@ import './styles/theme.css'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
+import { CartProvider } from './context/CartContext'
 import { ToastProvider } from './context/ToastContext'
 import './styles/shared.css'
+import './pages/dashboard/tools.css'
+import './styles/v2.css'
 import AppRoutes from './routes/AppRoutes'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <AuthProvider>
-      <ToastProvider><AppRoutes /></ToastProvider>
+      <ToastProvider><CartProvider><AppRoutes /></CartProvider></ToastProvider>
     </AuthProvider>
   </BrowserRouter>,
 )

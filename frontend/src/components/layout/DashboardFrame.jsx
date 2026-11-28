@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import Offcanvas from 'react-bootstrap/Offcanvas'
-import { List } from 'react-bootstrap-icons'
+import { Cart3, List } from 'react-bootstrap-icons'
+import { Link } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
 import Sidebar from './Sidebar'
 import DashboardSearch from './DashboardSearch'
 import DashboardNotifications from './DashboardNotifications'
@@ -10,6 +12,8 @@ import '../../styles/portal.css'
 // Bootstrap keeps keyboard focus inside the mobile navigation while it is open.
 export default function DashboardFrame({ user, title, subtitle, onLogout, children }) {
   const [open, setOpen] = useState(false)
+  const cart = useCart()
+  const count = cart?.data?.items.length
   return <div className="lh-dashboard">
     <a className="lh-skip-link" href="#main-content">Skip to content</a>
     <Offcanvas responsive="lg" placement="start" show={open} onHide={() => setOpen(false)}
@@ -26,6 +30,10 @@ export default function DashboardFrame({ user, title, subtitle, onLogout, childr
           {subtitle && <p>{subtitle}</p>}
         </div>
         <DashboardSearch role={user.role} />
+        {cart && <Link className="btn btn-outline-primary lh-v2-cart-link" to="/dashboard/student/cart"
+          aria-label={count === undefined ? 'Cart' : 'Cart, ' + count + ' items'}>
+          <Cart3 size={20} aria-hidden="true" />{count > 0 && <span aria-hidden="true">{count}</span>}
+        </Link>}
         <DashboardNotifications />
         <div className="lh-portal-profile">
           <span className="lh-avatar" aria-hidden="true">{getInitials(user.name)}</span>

@@ -1,12 +1,13 @@
 import { useCallback, useState } from 'react'
 import LoadingState from '../../components/common/LoadingState'
 import { getFileUrl, getLessonAccess } from '../../services/lessonService'
+import { getPreview } from '../../services/courseV2Service'
 import useHomeData from '../public/useHomeData'
 
 // Check the PDF response before embedding because iframe HTTP errors may still fire load.
-export default function LessonContent({ lesson }) {
+export default function LessonContent({ lesson, preview = false }) {
   const load = useCallback(async () => {
-    const access = await getLessonAccess(lesson._id)
+    const access = await (preview ? getPreview : getLessonAccess)(lesson._id)
     if (access.lesson.type === 'link') return access
     if (!access.fileUrl) throw new Error('Missing lesson file')
     const url = getFileUrl(access.fileUrl)
@@ -15,7 +16,7 @@ export default function LessonContent({ lesson }) {
       if (!response.ok) throw new Error('PDF unavailable')
     }
     return { ...access, url }
-  }, [lesson._id, lesson.type])
+  }, [lesson._id, lesson.type, preview])
   const result = useHomeData(load)
   const [failed, setFailed] = useState(false)
 

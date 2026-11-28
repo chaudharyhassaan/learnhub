@@ -17,7 +17,7 @@ function fileError(file) {
 }
 
 // Send only the chosen source and report bytes uploaded separately from server processing.
-export default function AddLessonForm({ courseId, onAdded }) {
+export default function AddLessonForm({ courseId, sectionId, onAdded }) {
   const [source, setSource] = useState('file')
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
@@ -35,6 +35,9 @@ export default function AddLessonForm({ courseId, onAdded }) {
     const nextErrors = {}
     if (title.length < 2 || title.length > 120) nextErrors.title = 'Use 2 to 120 characters.'
     payload.append('title', title)
+    if (sectionId) payload.append('sectionId', sectionId)
+    payload.append('durationMinutes', fields.get('durationMinutes') || '0')
+    payload.append('isPreview', String(fields.has('isPreview')))
     if (source === 'file') {
       const file = fields.get('file')
       const error = fileError(file)
@@ -72,6 +75,9 @@ export default function AddLessonForm({ courseId, onAdded }) {
     <form className="lh-instructor-form" onSubmit={submit} noValidate>
       <h3>Add a lesson</h3>
       <FormField name="title" label="Title" required maxLength={120} disabled={saving} error={errors.title} />
+      <FormField name="durationMinutes" label="Duration (minutes)" type="number" min={0} max={600}
+        defaultValue={0} disabled={saving} error={errors.durationMinutes} />
+      <label className="lh-v2-check"><input name="isPreview" type="checkbox" disabled={saving} /> Allow preview</label>
       <FormField label="Lesson source" as="select" value={source} disabled={saving}
         onChange={event => { setSource(event.target.value); setErrors({}); setMessage('') }}>
         <option value="file">Upload a file</option>

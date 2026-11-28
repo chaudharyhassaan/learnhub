@@ -1,70 +1,61 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
+import HeartButton from '../../components/common/HeartButton'
 import { useAuth } from '../../context/AuthContext'
-import { useToast } from '../../context/ToastContext'
+import { useCart } from '../../context/CartContext'
 import { enroll, getMyCourses } from '../../services/enrollmentService'
+import { addCart } from '../../services/courseV2Service'
 import { formatPrice } from '../../utils/format'
-import getErrorMessage from '../../utils/getErrorMessage'
+import useDashboardAction from '../dashboard/useDashboardAction'
 import useHomeData from './useHomeData'
 
-// Only students request enrollment data, and ownership controls the manage link.
+function StudentAction({ course, onEnrolled, setCanReview }) {
+  const courses = useHomeData(getMyCourses)
+  const cart = useCart()
+  const navigate = useNavigate()
+  const action = useDashboardAction()
+  const enrolled = Boolean(courses.data?.courses.some(item => item.course?._id === course._id))
+  const inCart = cart.data?.items.some(item => item._id === course._id) ?? course.inCart
+  useEffect(() => {
+    setCanReview(enrolled)
+    return () => setCanReview(false)
+  }, [enrolled, setCanReview])
+  function add(buy) {
+    if (inCart && buy) { navigate('/dashboard/student/cart?course=' + course._id); return }
+    action.run(() => addCart(course._id), 'Added to cart.', () => {
+      cart.retry()
+      if (buy) navigate('/dashboard/student/cart?course=' + course._id)
+    })
+  }
+
+  if (enrolled) return <Link className="btn btn-primary" to={'/learn/' + course._id}>Continue learning</Link>
+  if (courses.loading) return <LoadingState count={1} />
+  if (courses.error) return <ErrorState message={courses.error} onRetry={courses.retry} />
+  if (!course.price) return <button className="btn btn-primary" type="button" disabled={action.busy}
+    onClick={() => action.run(() => enroll(course._id), 'You are enrolled.', () => { onEnrolled(); courses.retry() })}>Enroll</button>
+  return <>
+    <button className="btn btn-primary" disabled={action.busy} type="button" onClick={() => add(true)}>Buy</button>
+    {inCart ? <Link className="btn btn-outline-primary" to="/dashboard/student/cart">View Cart</Link> :
+      <button className="btn btn-outline-primary" disabled={action.busy} type="button" onClick={() => add(false)}>Add to Cart</button>}
+  </>
+}
+
+// Course visibility and all purchase decisions are still enforced by the server.
 export default function CourseActions({ course, onEnrolled, setCanReview }) {
   const { user } = useAuth()
   const { pathname, search, hash } = useLocation()
   let action
-  if (!user) {
-    action = <Link className="btn btn-primary" to="/login" state={{ from: pathname + search + hash }}>Log in to enroll</Link>
-  } else if (user.role === 'student') {
-    action = <StudentAction key={user.id || user._id} courseId={course._id} onEnrolled={onEnrolled} setCanReview={setCanReview} />
-  } else if (user.role === 'admin' || (user.role === 'instructor' && course.instructor?._id === user.id)) {
-    action = <Link className="btn btn-primary" to={`/dashboard/instructor/courses/${course._id}/edit`}>Manage course</Link>
-  } else {
-    action = <p className="mb-0">Instructor accounts cannot enroll.</p>
-  }
+  if (!user) action = <Link className="btn btn-primary" to="/login" state={{ from: pathname + search + hash }}>Log in to {course.price ? 'buy' : 'enroll'}</Link>
+  else if (user.role === 'student') action = <StudentAction course={course} onEnrolled={onEnrolled} setCanReview={setCanReview} />
+  else if (user.role === 'admin' || course.instructor?._id === user.id) {
+    action = <Link className="btn btn-primary" to={'/dashboard/instructor/courses/' + course._id + '/edit'}>Manage course</Link>
+  } else action = <p>Instructor accounts cannot enroll.</p>
 
-  return <div className="card lh-price-card">
-    <div className="card-body">
-      <p className="lh-course-price">{formatPrice(course.price)}</p>
-      {action}
-    </div>
+  return <div className="lh-v2-buy">
+    <div className="lh-course-meta"><strong className="lh-course-price">{formatPrice(course.price)}</strong>
+      {course.originalPrice > course.price && <del>{formatPrice(course.originalPrice)}</del>}</div>
+    <div className="lh-v2-actions">{action}<HeartButton course={course} /></div>
   </div>
-}
-
-// Wait for the account's courses before offering enrollment.
-function StudentAction({ courseId, onEnrolled, setCanReview }) {
-  const courses = useHomeData(getMyCourses)
-  const toast = useToast()
-  const [enrolled, setEnrolled] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const hasEnrollment = enrolled || Boolean(courses.data?.courses.some(item => item.course?._id === courseId))
-  useEffect(() => {
-    setCanReview(hasEnrollment)
-    return () => setCanReview(false)
-  }, [hasEnrollment, setCanReview])
-
-  async function enrollNow() {
-    setSaving(true)
-    try {
-      await enroll(courseId)
-      setEnrolled(true)
-      onEnrolled()
-      toast.success('You are enrolled')
-    } catch (error) {
-      toast.error(getErrorMessage(error).message)
-      if (error.response?.status === 409) courses.retry()
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  if (hasEnrollment) {
-    return <Link className="btn btn-primary" to={`/learn/${courseId}`}>Continue learning</Link>
-  }
-  if (courses.loading) return <LoadingState count={1} />
-  if (courses.error) return <ErrorState message={courses.error} onRetry={courses.retry} />
-  return <button className="btn btn-primary" type="button" disabled={saving} aria-busy={saving} onClick={enrollNow}>
-    {saving ? 'Enrolling…' : 'Enroll now'}
-  </button>
 }

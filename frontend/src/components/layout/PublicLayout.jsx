@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import LoadingState from '../common/LoadingState'
 import Navbar from 'react-bootstrap/Navbar'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -31,7 +32,9 @@ export default function PublicLayout() {
         </div>
       </Navbar.Collapse>
     </Navbar></header>
-    <main id="main-content" tabIndex={-1} className={isHome ? 'lh-home-main' : 'container-narrow lh-public-main'}><Outlet /></main>
+    <main id="main-content" tabIndex={-1} className={isHome ? 'lh-home-main' : 'container-narrow lh-public-main'}>
+      <Suspense fallback={<LoadingState />}><Outlet /></Suspense>
+    </main>
     <footer className="lh-footer"><div className="container-narrow">
       <Wordmark />
       <nav aria-label="Footer"><Link to="/courses">Courses</Link><Link to="/login">Log in</Link><Link to="/register">Sign up</Link></nav>

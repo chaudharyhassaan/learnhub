@@ -1,91 +1,53 @@
-import usePageTitle from '../../utils/usePageTitle'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import ConfirmModal from '../../components/common/ConfirmModal'
+import { Link } from 'react-router-dom'
+import CourseCard from '../../components/common/CourseCard'
 import CourseThumb from '../../components/common/CourseThumb'
-import CourseRating from '../../components/common/CourseRating'
-import EmptyState from '../../components/common/EmptyState'
-import ErrorState from '../../components/common/ErrorState'
+import KebabMenu from '../../components/common/KebabMenu'
+import ConfirmModal from '../../components/common/ConfirmModal'
 import LoadingState from '../../components/common/LoadingState'
-import PageHeader from '../../components/common/PageHeader'
-import StatItem from '../../components/common/StatItem'
-import StatRow from '../../components/common/StatRow'
-import { useToast } from '../../context/ToastContext'
+import ErrorState from '../../components/common/ErrorState'
 import { deleteCourse, getMyCourses } from '../../services/courseService'
-import getErrorMessage from '../../utils/getErrorMessage'
+import { formatDate } from '../../utils/format'
+import usePageTitle from '../../utils/usePageTitle'
+import useDashboardAction from '../dashboard/useDashboardAction'
 import useHomeData from '../public/useHomeData'
-import '../../styles/instructor.css'
 
-const createPath = '/dashboard/instructor/courses/new'
+const edit = id => '/dashboard/instructor/courses/' + id + '/edit'
 
-// Remove a card only after the API confirms the cascade has completed.
 export default function InstructorCourses() {
   usePageTitle('My Courses')
   const result = useHomeData(getMyCourses)
-  const [removed, setRemoved] = useState([])
-  const [selected, setSelected] = useState(null)
-  const [deleting, setDeleting] = useState(false)
-  const navigate = useNavigate()
-  const toast = useToast()
-  const courses = result.data?.courses.filter(course => !removed.includes(course._id))
-
-  async function confirmDelete() {
-    setDeleting(true)
-    try {
-      await deleteCourse(selected._id)
-      setRemoved(current => [...current, selected._id])
-      setSelected(null)
-      toast.success('Course deleted.')
-    } catch (error) {
-      setSelected(null)
-      toast.error(getErrorMessage(error).message)
-    } finally {
-      setDeleting(false)
-    }
-  }
-
-  return (
-    <div className="lh-instructor-page">
-      <PageHeader title="Your courses" action={courses?.length === 0 ? null :
-        <Link className="btn btn-primary" to={createPath}>Create course</Link>} />
-      {result.loading && <LoadingState variant="cards" />}
-      {result.error && <ErrorState message={result.error} onRetry={result.retry} />}
-      {courses && <>
-        <StatRow>
-          <StatItem label="Courses" value={courses.length} />
-          <StatItem label="Total students" value={courses.reduce((sum, course) => sum + course.enrolledCount, 0)} />
-          <StatItem label="Lessons" value={courses.reduce((sum, course) => sum + course.lessonCount, 0)} />
-        </StatRow>
-        {courses.length ? (
-          <div className="row g-3">
-            {courses.map(course => (
-              <div className="col-12 col-md-6 col-xl-4 d-flex flex-column" key={course._id}>
-                <article className="card lh-instructor-course">
-                  <CourseThumb title={course.title} thumbnail={course.thumbnail} />
-                  <div className="card-body">
-                    <h3>{course.title}</h3>
-                    <p>{course.level} · {course.durationHours} hrs</p>
-                    <CourseRating average={course.ratingAverage} count={course.ratingCount} />
-                    <p>{course.lessonCount} lessons / {course.enrolledCount} students</p>
-                    <div className="lh-instructor-actions">
-                      <Link className="btn btn-primary" to={`/courses/${course._id}`}
-                        aria-label={`View details for ${course.title}`}>View Details</Link>
-                      <Link className="btn btn-outline-primary" to={`/dashboard/instructor/courses/${course._id}/edit`}
-                        aria-label={`Edit ${course.title}`}>Edit</Link>
-                      <button type="button" className="btn btn-text lh-delete-course" onClick={() => setSelected(course)}
-                        aria-label={`Delete ${course.title}`}>Delete</button>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            ))}
+  const action = useDashboardAction()
+  const [pending, setPending] = useState(null)
+  const drafts = result.data?.courses.filter(course => course.status === 'draft') || []
+  const published = result.data?.courses.filter(course => course.status !== 'draft') || []
+  const menu = course => <KebabMenu label={'Actions for ' + course.title} editTo={edit(course._id)} onDelete={() => setPending(course)} />
+  return <div className="lh-tool-page">
+    <section className="card lh-v2-banner">
+      <h1 className="page-title">Build Your Own Online Course</h1>
+      <p>with our step-by-step program guide, from idea to implementation</p>
+      <div><Link className="btn btn-primary" to="/dashboard/instructor/courses/new">Create New Course</Link></div>
+    </section>
+    {result.loading && <LoadingState variant="cards" />}
+    {result.error && <ErrorState message={result.error} onRetry={result.retry} />}
+    {result.data && <>
+      <section className="lh-v2-section"><h2>Continue Creating</h2>
+        {drafts.length ? <div className="lh-v2-cards">{drafts.map(course => <article className="card lh-course-card" key={course._id}>
+          <div className="lh-v2-card-thumb"><CourseThumb title={course.title} thumbnail={course.thumbnail} />{menu(course)}</div>
+          <div className="lh-course-info">
+            <small>Created on {formatDate(course.createdAt)}</small><h3>{course.title}</h3>
+            <p>{course.lessonCount} lessons · {course.durationHours} hrs · <span className="lh-level">{course.level}</span></p>
+            <p>This course is not published yet</p>
+            <Link className="btn btn-outline-primary" to={edit(course._id)}>Edit</Link>
           </div>
-        ) : <EmptyState title="You have not created a course yet." message="Create a course to start adding lessons."
-          actionLabel="Create your first course" onAction={() => navigate(createPath)} />}
-      </>}
-      <ConfirmModal show={Boolean(selected)} title={selected ? `Delete ${selected.title}?` : 'Delete course?'}
-        message="Its lessons and enrollments will be removed. This cannot be undone."
-        loading={deleting} onCancel={() => setSelected(null)} onConfirm={confirmDelete} />
-    </div>
-  )
+        </article>)}</div> : <p>No drafts yet. Create a course to get started.</p>}
+      </section>
+      <section className="lh-v2-section"><h2>Published</h2><p>{published.length} Courses Published in Total</p>
+        <div className="lh-v2-cards">{published.map(course => <CourseCard course={course} dashboard key={course._id} extra={menu(course)} />)}</div>
+      </section>
+    </>}
+    <ConfirmModal show={Boolean(pending)} title="Delete course?" message="This removes the course and its lessons."
+      loading={action.busy} onCancel={() => setPending(null)}
+      onConfirm={() => action.run(() => deleteCourse(pending._id), 'Course deleted.', () => { setPending(null); result.retry() })} />
+  </div>
 }

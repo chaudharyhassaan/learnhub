@@ -6,13 +6,10 @@ import DashboardLayout from '../components/layout/DashboardLayout'
 import PublicLayout from '../components/layout/PublicLayout'
 import Home from '../pages/public/Home'
 import Courses from '../pages/public/Courses'
-import CourseDetail from '../pages/public/CourseDetail'
 import Login from '../pages/public/Login'
 import Register from '../pages/public/Register'
 import NotFound from '../pages/public/NotFound'
 import MyCourses from '../pages/student/MyCourses'
-import NewCourse from '../pages/instructor/NewCourse'
-import EditCourse from '../pages/instructor/EditCourse'
 import AdminUsers from '../pages/admin/AdminUsers'
 import AdminCourses from '../pages/admin/AdminCourses'
 const StudentDashboard = lazy(() => import('../pages/student/StudentDashboard'))
@@ -25,10 +22,22 @@ const Help = lazy(() => import('../pages/dashboard/Help'))
 const Schedule = lazy(() => import('../pages/dashboard/Schedule'))
 const LearningPaths = lazy(() => import('../pages/dashboard/LearningPaths'))
 const InstructorCourses = lazy(() => import('../pages/instructor/InstructorCourses'))
+const NewCourse = lazy(() => import('../pages/instructor/NewCourse'))
+const EditCourse = lazy(() => import('../pages/instructor/EditCourse'))
 const EvaluateStudents = lazy(() => import('../pages/instructor/EvaluateStudents'))
 const Tracking = lazy(() => import('../pages/instructor/Tracking'))
 const Groups = lazy(() => import('../pages/instructor/Groups'))
 const StudentGroups = lazy(() => import('../pages/student/StudentGroups'))
+const BrowseCourses = lazy(() => import('../pages/public/BrowseCourses'))
+const CourseDetail = lazy(() => import('../pages/public/CourseDetail'))
+const Cart = lazy(() => import('../pages/student/Cart'))
+const CartSuccess = lazy(() => import('../pages/student/Cart').then(module => ({ default: module.CartSuccess })))
+const Wishlist = lazy(() => import('../pages/student/Wishlist'))
+
+function CourseDetailLayout() {
+  const { user } = useAuth()
+  return user ? <DashboardLayout /> : <PublicLayout />
+}
 
 // A direct visit goes to the dashboard. Only resume destinations inside this website.
 function GuestRoute() {
@@ -54,12 +63,14 @@ export default function AppRoutes() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/courses" element={<Courses />} />
-        <Route path="/courses/:id" element={<CourseDetail />} />
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
         </Route>
         <Route path="*" element={<NotFound />} />
+      </Route>
+      <Route element={<CourseDetailLayout />}>
+        <Route path="/courses/:id" element={<CourseDetail />} />
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
@@ -72,6 +83,11 @@ export default function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles={['student']} />}>
             <Route path="/dashboard/student" element={<StudentDashboard />} />
             <Route path="/dashboard/student/courses" element={<MyCourses />} />
+            <Route path="/dashboard/student/courses/:view" element={<MyCourses />} />
+            <Route path="/dashboard/student/browse" element={<BrowseCourses />} />
+            <Route path="/dashboard/student/wishlist" element={<Wishlist />} />
+            <Route path="/dashboard/student/cart" element={<Cart />} />
+            <Route path="/dashboard/student/cart/success/:id" element={<CartSuccess />} />
             <Route path="/dashboard/student/groups" element={<StudentGroups />} />
             <Route path="/learn/:courseId" element={<LessonViewer />} />
           </Route>
