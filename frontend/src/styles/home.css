@@ -16,11 +16,7 @@
 }
 .home-page .lh-hero-fallback { display: grid; place-items: center; background: var(--lh-sand); }
 .home-page .lh-hero-fallback svg { width: 60%; }
-.home-page .lh-stats-caption {
-  font: var(--lh-regular) var(--lh-caption)/var(--lh-leading) var(--lh-body);
-  color: var(--lh-stone);
-  margin-bottom: var(--lh-space-16);
-}
+.home-page .lh-home-stats-title { margin-bottom: var(--lh-space-16); }
 .home-page .lh-stat-row { margin-bottom: 0; }
 .home-page .lh-see-courses, .home-page .lh-home-faq { margin-top: var(--lh-space-16); }
 .home-page .lh-home-steps { list-style: none; padding-left: 0; margin-bottom: 0; }

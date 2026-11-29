@@ -54,7 +54,7 @@ export default function Home() {
       </section>
 
       <section className="section container-narrow">
-        <h2 className="lh-stats-caption">LearnHub right now</h2>
+        <h2 className="lh-home-stats-title">LearnHub right now</h2>
         {stats.loading && <LoadingState variant="table" count={1} />}
         {stats.error && <ErrorState message={stats.error} onRetry={stats.retry} />}
         {stats.data && (
