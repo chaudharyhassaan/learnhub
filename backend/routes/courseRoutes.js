@@ -16,12 +16,15 @@ const { validate, validateObjectId } = require('../middleware/validate');
 const { CATEGORIES } = require('../utils/constants');
 
 const router = express.Router();
+// Reject decimals without coercing objects, empty strings or booleans into prices.
+const rupees = field => body(field).optional()
+  .custom(value => Number.isSafeInteger(value) && value >= 0)
+  .withMessage('Enter a non-negative whole amount in PKR.');
 const courseMetadata = [
   body('level').optional().isString().bail().isIn(['Basic', 'Intermediate', 'Advanced']),
   body('durationHours').optional().custom(value => typeof value === 'number' && Number.isFinite(value) && value >= 0)
     .withMessage('Enter a duration of 0 or more.'),
-  body('originalPrice').optional().custom(value => typeof value === 'number' && Number.isFinite(value) && value >= 0)
-    .withMessage('Enter an original price of 0 or more.'),
+  rupees('originalPrice'),
   body('language').optional().isString().bail().trim().isLength({ min: 1, max: 60 }),
   body('subtitles').optional().isArray({ max: 6 }),
   body('subtitles.*').isString().bail().trim().isLength({ min: 1, max: 60 }),
@@ -39,7 +42,8 @@ const listRules = [
     .withMessage('Search must be text.'),
   query('level').optional().isString().bail().isIn(['Basic', 'Intermediate', 'Advanced']),
   query('duration').optional().isString().bail().isIn(['under5', '5to10', 'over10']),
-  query('price').optional().isString().bail().isIn(['free', 'under25', '25to50', 'over50']),
+  query('price').optional().isString().bail()
+    .isIn(['free', 'under2500', '2500to5000', 'over5000', 'under25', '25to50', 'over50']),
   query('minRating').optional().isString().bail().isFloat({ min: 0, max: 5 }),
   query('category')
     .optional({ values: 'falsy' })
@@ -80,11 +84,7 @@ const createRules = [
   body('category')
     .isIn(CATEGORIES)
     .withMessage('Please choose a valid category.'),
-  body('price')
-    .optional({ values: 'falsy' })
-    .isFloat({ min: 0 })
-    .withMessage('Price must be a number of 0 or more.')
-    .toFloat(),
+  rupees('price'),
   body('thumbnail')
     .optional({ values: 'falsy' })
     .isString()
@@ -116,11 +116,7 @@ const updateRules = [
     .optional()
     .isIn(CATEGORIES)
     .withMessage('Please choose a valid category.'),
-  body('price')
-    .optional({ values: 'falsy' })
-    .isFloat({ min: 0 })
-    .withMessage('Price must be a number of 0 or more.')
-    .toFloat(),
+  rupees('price'),
   body('thumbnail')
     .optional({ values: 'falsy' })
     .isString()

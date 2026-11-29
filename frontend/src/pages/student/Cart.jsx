@@ -4,7 +4,7 @@ import PageHeader from '../../components/common/PageHeader'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
 import { checkout, getOrders, removeCart } from '../../services/courseV2Service'
-import { formatPrice } from '../../utils/format'
+import { formatMoney, formatPrice } from '../../utils/locale'
 import usePageTitle from '../../utils/usePageTitle'
 import useDashboardAction from '../dashboard/useDashboardAction'
 import useHomeData from '../public/useHomeData'
@@ -34,7 +34,7 @@ export default function Cart() {
         <button className="btn btn-outline-primary" disabled={action.busy} onClick={() =>
           action.run(() => removeCart(course._id), 'Removed from cart.', () => { if (chosen) setParams({}); cart.retry() })}>Remove</button>
       </li>)}</ul>
-      <p><strong>Total {formatPrice(chosen?.price ?? cart.data.total)}</strong></p>
+      <p><strong>Total {formatMoney(chosen?.price ?? cart.data.total)}</strong></p>
       <div><p>Demo payment, no real money</p>
         <button className="btn btn-primary" type="button" disabled={action.busy}
           onClick={() => action.run(() => checkout(chosen ? [chosen._id] : undefined), 'Checkout complete.', data => {
@@ -57,7 +57,10 @@ export function CartSuccess() {
     {orders.loading && <LoadingState />}
     {orders.error && <ErrorState message={orders.error} onRetry={orders.retry} />}
     {orders.data && !order && <p>This order is unavailable.</p>}
-    {order && <ul>{order.items.map(item => <li key={item.course}>{item.title} · {formatPrice(item.price)}</li>)}</ul>}
+    {order && <>
+      <ul>{order.items.map(item => <li key={item.course}>{item.title} · {formatMoney(item.price)}</li>)}</ul>
+      <p><strong>Total {formatMoney(order.total)}</strong></p>
+    </>}
     <Link className="btn btn-primary lh-fit-button" to="/dashboard/student/courses">My Courses</Link>
   </div>
 }

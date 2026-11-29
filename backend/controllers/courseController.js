@@ -44,7 +44,8 @@ const listCourses = asyncHandler(async (req, res) => {
   }
   if (req.query.level) filter.level = req.query.level === 'Basic' ? { $in: ['Basic', null] } : req.query.level;
   const durations = { under5: { $lt: 5 }, '5to10': { $gte: 5, $lte: 10 }, over10: { $gt: 10 } };
-  const prices = { free: 0, under25: { $gt: 0, $lt: 25 }, '25to50': { $gte: 25, $lte: 50 }, over50: { $gt: 50 } };
+  const prices = { free: 0, under2500: { $gt: 0, $lt: 2500 }, '2500to5000': { $gte: 2500, $lte: 5000 }, over5000: { $gt: 5000 },
+    under25: { $gt: 0, $lt: 2500 }, '25to50': { $gte: 2500, $lte: 5000 }, over50: { $gt: 5000 } };
   if (req.query.duration === 'under5') {
     filter.$and = [{ $or: [{ durationHours: durations.under5 }, { durationHours: null }] }];
   } else if (req.query.duration) filter.durationHours = durations[req.query.duration];
@@ -89,10 +90,7 @@ const createCourse = asyncHandler(async (req, res) => {
     title: String(req.body.title).trim(),
     description: String(req.body.description).trim(),
     category: req.body.category,
-    price:
-      req.body.price === undefined || req.body.price === ''
-        ? 0
-        : Number(req.body.price),
+    price: req.body.price ?? 0,
     thumbnail: req.body.thumbnail ? String(req.body.thumbnail).trim() : '',
     instructor: req.user.id,
     level: req.body.level,
@@ -139,9 +137,7 @@ const updateCourse = asyncHandler(async (req, res) => {
     course.category = req.body.category;
   }
 
-  if (req.body.price !== undefined && req.body.price !== '') {
-    course.price = Number(req.body.price);
-  }
+  if (req.body.price !== undefined) course.price = req.body.price;
 
   if (req.body.thumbnail !== undefined) {
     course.thumbnail = String(req.body.thumbnail).trim();

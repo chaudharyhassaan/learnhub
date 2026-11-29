@@ -18,8 +18,9 @@ module.exports = async function orderSales(user, includeRecent = false) {
   ]);
   await Order.populate(result.recent, { path: 'student', select: 'name' });
   return {
-    total: Math.round((result.totals[0]?.total ?? 0) * 100) / 100,
-    today: Math.round((result.totals[0]?.today ?? 0) * 100) / 100,
+    currency: 'PKR',
+    total: result.totals[0]?.total ?? 0,
+    today: result.totals[0]?.today ?? 0,
     recent: result.recent.map(({ student, ...item }) => ({
       ...item, studentFirstName: student?.name.trim().split(/\s+/)[0] || 'Learner',
     })),

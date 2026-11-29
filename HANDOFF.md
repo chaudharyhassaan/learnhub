@@ -134,6 +134,8 @@ Frontend token key in `localStorage`: **`learnhub_token`**.
 
 Query parameters on `GET /api/courses`: `search`, `category`, `sort`
 (`newest` | `price_asc` | `price_desc`), `page`, `limit` (max 50).
+
+Course prices and sales amounts are in PKR. The course API validates whole rupees for both prices, and checkout records PKR on each new demo order. The owner will reseed the demo database when the localized fixtures are ready.
 Admin user list: `search`, `page`, `limit`.
 
 ### Response shapes

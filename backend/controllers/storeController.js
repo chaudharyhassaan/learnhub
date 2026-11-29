@@ -11,7 +11,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const notify = require('../utils/notify');
 const orderSales = require('../utils/orderSales');
 
-const cents = price => Math.round(price * 100);
+const totalPkr = courses => courses.reduce((sum, course) => sum + course.price, 0);
 
 // Student lists never expose another user's items or unavailable courses.
 function list(model, cart) {
@@ -19,7 +19,7 @@ function list(model, cart) {
     const rows = await model.find({ student: req.user.id }).sort({ createdAt: -1 })
       .populate({ path: 'course', match: published, populate: { path: 'instructor', select: 'name headline' } }).lean();
     const items = await courseMetrics(rows.map(row => row.course).filter(Boolean), req.user);
-    res.json(cart ? { items, total: items.reduce((sum, course) => sum + cents(course.price), 0) / 100 } : { courses: items });
+    res.json(cart ? { items, total: totalPkr(items), currency: 'PKR' } : { courses: items });
   });
 }
 
@@ -28,7 +28,7 @@ function add(model, cart) {
     const course = await Course.findOne({ _id: req.body.courseId, ...published }).select('price').lean();
     if (!course) fail(404, 'Course not found');
     const filter = { student: req.user.id, course: course._id };
-    if (cart && cents(course.price) <= 0) fail(400, 'Enroll directly in a free course.');
+    if (cart && course.price <= 0) fail(400, 'Enroll directly in a free course.');
     if (cart && await Enrollment.exists(filter)) fail(400, 'You are already enrolled in this course.');
     await model.updateOne(filter, { $setOnInsert: filter }, { upsert: true });
     res.json({ message: cart ? 'Added to cart.' : 'Added to wishlist.' });
@@ -56,16 +56,17 @@ const checkout = asyncHandler(async (req, res) => {
     const purchased = new Set(enrolled.map(String));
     const eligible = ids.filter(id => !purchased.has(String(id)));
     const courses = await Course.find({ _id: { $in: eligible }, ...published }).session(session).lean();
-    if (courses.length !== eligible.length || courses.some(course => cents(course.price) <= 0)) {
+    if (courses.length !== eligible.length || courses.some(course => course.price <= 0)) {
       fail(400, 'Remove unavailable or free courses from your cart and try again.');
     }
     let saved = null;
     if (courses.length) {
       const items = courses.map(course => ({
-        course: course._id, instructor: course.instructor, title: course.title, price: cents(course.price) / 100,
+        course: course._id, instructor: course.instructor, title: course.title, price: course.price,
       }));
-      const total = courses.reduce((sum, course) => sum + cents(course.price), 0) / 100;
-      [saved] = await Order.create([{ student, items, total }], { session });
+      const total = totalPkr(courses);
+      if (total > Number.MAX_SAFE_INTEGER) fail(400, 'The cart total is too large. Check out with fewer courses.');
+      [saved] = await Order.create([{ student, items, total, currency: 'PKR' }], { session });
       await Enrollment.insertMany(courses.map(course => ({ student, course: course._id })), { session });
     }
     const clear = { student, course: { $in: ids } };

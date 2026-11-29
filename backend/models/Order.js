@@ -12,6 +12,7 @@ const schema = new Schema({
   student: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   items: [item],
   total: { type: Number, required: true, min: 0 },
+  currency: { type: String, enum: ['PKR'], default: 'PKR', required: true },
   method: { type: String, enum: ['demo'], default: 'demo' },
   status: { type: String, enum: ['paid'], default: 'paid' },
 }, { timestamps: true });

@@ -22,7 +22,7 @@ LearnHub is a MERN learning management system for browsing courses, publishing l
 | Instructor | Manage courses and lessons, review learning and enrollment metrics, schedule events, manage groups, evaluate students, and build ordered learning paths. |
 | Admin | Review analytics and audit activity, change user roles, remove accounts, and manage courses. |
 
-All signed-in roles can use Inbox, dashboard search, notifications, profile settings, and Help & Support. Voice search appears on browsers that support speech recognition. Earnings are estimates based on enrollment and course prices.
+All signed-in roles can use Inbox, dashboard search, notifications, profile settings, and Help & Support. Voice search appears on browsers that support speech recognition. Earnings come from demo orders and are displayed in PKR.
 
 ## Technologies used
 
@@ -228,6 +228,8 @@ Protected requests use `Authorization: Bearer <token>`.
 | GET | `/api/library/files/:id/access` | Owner/admin | Issue a private library link. |
 
 The public catalogue lists published courses and supports level, duration, price, and minimum-rating filters plus rating and student-count sorting. Catalogue reads accept optional authentication for student flags. Only free courses use direct enrollment. Paid courses use demo checkout (Demo payment, no real money).
+
+All course prices and order amounts are in Pakistani rupees (PKR). When entered, `price` and `originalPrice` must be non-negative whole numbers. New demo orders record `currency: "PKR"`. Price filters use `free`, `under2500`, `2500to5000`, and `over5000`.
 
 Atlas or a MongoDB replica set is required for checkout, heartbeat updates, and shared library attachments. Seeded library documents illustrate metadata and have no sample binaries.
 

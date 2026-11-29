@@ -14,7 +14,8 @@ import useHomeData from './useHomeData'
 const sorts = { newest: 'Newest', rating: 'Highest rated', students: 'Most popular', price_asc: 'Price low to high', price_desc: 'Price high to low' }
 const levels = { Basic: 'Basic', Intermediate: 'Intermediate', Advanced: 'Advanced' }
 const durations = { under5: 'Under 5 hours', '5to10': '5 to 10 hours', over10: 'Over 10 hours' }
-const prices = { free: 'Free', under25: 'Under $25', '25to50': '$25 to $50', over50: 'Over $50' }
+const prices = { free: 'Free', under2500: 'Under PKR 2,500', '2500to5000': 'PKR 2,500 to 5,000', over5000: 'Over PKR 5,000' }
+const legacyPrices = new Map([['under25', 'under2500'], ['25to50', '2500to5000'], ['over50', 'over5000']])
 
 function Filter({ label, value, options, onChange }) {
   return <FormField as="select" label={label} value={value} onChange={e => onChange(e.target.value)}>
@@ -71,7 +72,7 @@ export default function BrowseCourses() {
         value={params.get('category') || ''} onChange={value => change('category', value)} />
       <Filter label="Course Level" options={levels} value={params.get('level') || ''} onChange={value => change('level', value)} />
       <Filter label="Duration" options={durations} value={params.get('duration') || ''} onChange={value => change('duration', value)} />
-      <Filter label="Price" options={prices} value={params.get('price') || ''} onChange={value => change('price', value)} />
+      <Filter label="Price" options={prices} value={legacyPrices.get(params.get('price')) ?? params.get('price') ?? ''} onChange={value => change('price', value)} />
     </div>
     <details className="lh-v2-more"><summary>More Filters</summary>
       <Filter label="Minimum rating" options={{ 3: '3 stars', 4: '4 stars', 5: '5 stars' }}

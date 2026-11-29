@@ -36,8 +36,9 @@ export default function CourseForm({ course, save, busy, errors }) {
       </FormField>
       <FormField label="Duration in hours" name="durationHours" type="number" step="any" min={0} required
         defaultValue={course?.durationHours ?? 0} error={errors.durationHours} />
-      <FormField label="Price" name="price" type="number" min={0} step="0.01" required defaultValue={course?.price ?? 0} error={errors.price} />
-      <FormField label="Original price" name="originalPrice" type="number" min={0} step="0.01" required
+      <FormField label="Price (PKR)" name="price" type="number" min={0} step={1} required
+        defaultValue={course?.price ?? 0} error={errors.price} />
+      <FormField label="Original price (PKR)" name="originalPrice" type="number" min={0} step={1} required
         defaultValue={course?.originalPrice ?? 0} error={errors.originalPrice} />
       <FormField label="Audio language" name="language" required defaultValue={course?.language || 'English'} maxLength={60} error={errors.language} />
     </div>

@@ -706,10 +706,10 @@
                 "courses"
               ]
             },
-            "description": "Instructor or admin only. Saves courseId for later requests.",
+            "description": "Instructor or admin only. Saves a free course for direct-enrollment requests. Paid course examples use whole PKR amounts such as 2500.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Postman Course\",\n  \"description\": \"A course created by the Postman collection to test the course endpoints.\",\n  \"category\": \"Programming\",\n  \"price\": 25,\n  \"thumbnail\": \"https://example.com/postman.png\"\n}",
+              "raw": "{\n  \"title\": \"Postman Course\",\n  \"description\": \"A course created by the Postman collection to test the course endpoints.\",\n  \"category\": \"Programming\",\n  \"price\": 0,\n  \"thumbnail\": \"https://example.com/postman.png\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3504,7 +3504,7 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/checkout",
-            "description": "Create a demo order and enrollments (Student).",
+            "description": "Create a demo order and enrollments (Student). The order records PKR as its currency.",
             "header": [
               {
                 "key": "Content-Type",

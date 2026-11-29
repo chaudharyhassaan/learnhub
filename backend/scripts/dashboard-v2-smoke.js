@@ -4,7 +4,7 @@ module.exports = async function dashboardV2Smoke({ api, test, assert, assertStat
   const data = {};
   const future = new Date(Date.now() + 86400000).toISOString();
   const sample = { title: 'Dashboard v2 smoke ' + runId, description: 'A temporary dashboard test course.',
-    category: 'Programming', level: 'Intermediate', durationHours: 7, price: 30, status: 'draft',
+    category: 'Programming', level: 'Intermediate', durationHours: 7, price: 3000, status: 'draft',
     subtitles: ['English'], learningOutcomes: ['Complete a practical exercise.'] };
   const pdf = () => new Blob(['%PDF-1.4\n%%EOF\n'], { type: 'application/pdf' });
   const file = url => url.replace(/^\/api/, '');
@@ -28,6 +28,8 @@ module.exports = async function dashboardV2Smoke({ api, test, assert, assertStat
   await check('POST', '/courses', 201, owner, sample, body => { data.course = body.course._id; });
   const base = '/courses/' + data.course;
   try {
+    await check('POST', '/courses', 400, owner, { ...sample, price: 1500.5 });
+    await check('PUT', base, 400, owner, { originalPrice: 2500.5 });
     await check('GET', base, 404, other);
     await check('GET', base + '/content', 404, student);
     await check('GET', base + '/lessons', 404);
@@ -80,7 +82,7 @@ module.exports = async function dashboardV2Smoke({ api, test, assert, assertStat
     await check('GET', file(data.previewUrl || '/api/files/invalid'), 200, undefined, undefined, undefined, { binary: true });
     await check('GET', base + '/content', 200, student, undefined, body =>
       assert(body.sections[0].lessons[0].durationMinutes === 28, 'Section lesson metadata missing'));
-    await check('GET', '/courses?level=Intermediate&price=25to50&duration=5to10&minRating=0&sort=students', 200);
+    await check('GET', '/courses?level=Intermediate&price=2500to5000&duration=5to10&minRating=0&sort=students', 200);
     await check('POST', '/enroll', 400, student, { courseId: data.course });
     await check('POST', '/wishlist', 200, student, { courseId: data.course });
     await check('GET', '/wishlist', 200, student, undefined, body =>
@@ -89,17 +91,20 @@ module.exports = async function dashboardV2Smoke({ api, test, assert, assertStat
     await check('POST', '/wishlist', 200, student, { courseId: data.course });
     await check('POST', '/cart', 200, student, { courseId: data.course });
     await check('GET', '/cart', 200, student, undefined, body =>
-      assert(body.items.some(course => course._id === data.course) && body.total >= 30, 'Cart total or course missing'));
+      assert(body.items.some(course => course._id === data.course && course.price === 3000) &&
+        body.currency === 'PKR' && body.total === 3000, 'Cart total or course missing'));
     await check('GET', base, 200, student, undefined, body =>
       assert(body.course.inCart && body.course.wishlisted, 'Personal course flags missing'));
     await check('DELETE', '/cart/' + data.course, 200, student);
     await check('POST', '/cart', 200, student, { courseId: data.course });
     await check('POST', '/checkout', 201, student, { courseIds: [data.course] }, body =>
-      assert(body.order.total === 30 && body.message === 'Demo payment, no real money', 'Unexpected demo order'));
+      assert(body.order.total === 3000 && body.order.currency === 'PKR' &&
+        body.message === 'Demo payment, no real money', 'Unexpected demo order'));
     await check('GET', '/orders', 200, student, undefined, body =>
       assert(body.orders.some(order => order.items.some(item => item.course === data.course)), 'Order missing'));
     await check('GET', '/instructor/sales', 200, owner, undefined, body =>
-      assert(body.total >= 30 && body.recent.some(item => item.course._id === data.course), 'Sale missing'));
+      assert(body.currency === 'PKR' && body.total >= 3000 &&
+        body.recent.some(item => item.course._id === data.course && item.amount === 3000), 'PKR sale missing'));
     await check('GET', '/instructor/sales', 200, other, undefined, body =>
       assert(!body.recent.some(item => item.course._id === data.course), 'Sale leaked'));
 
