@@ -2,10 +2,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: 960px;
+  --lh-auth-control-border: color-mix(in srgb, var(--lh-walnut) 65%, var(--lh-surface));
   margin-inline: auto;
 }
 .auth-page .lh-auth-form, .auth-page .lh-auth-panel { padding: var(--lh-space-32); }
 .auth-page .lh-auth-form .page-title { margin-block: 0 var(--lh-space-24); }
+.auth-page .lh-auth-form .form-control { border-color: var(--lh-auth-control-border); }
+.auth-page .lh-auth-form .form-control:is(:hover, :focus) { border-color: var(--lh-walnut); }
+.auth-page .lh-auth-form .form-control[aria-invalid="true"] { border-color: var(--lh-danger); }
 .auth-page .lh-auth-panel {
   align-content: center;
   background: var(--lh-espresso);
