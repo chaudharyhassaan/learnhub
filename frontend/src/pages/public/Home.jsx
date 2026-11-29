@@ -38,10 +38,10 @@ export default function Home() {
   const navigate = useNavigate()
 
   return (
-    <div className="lh-home">
-      <section className="section container-narrow">
+    <div className="home-page lh-home">
+      <section className="section container-narrow lh-home-hero">
         <div className="row g-4 align-items-center">
-          <div className="col-lg-6">
+          <div className="col-md-6">
             <h1 className="page-title">Courses taught by people who do the work.</h1>
             <p className="lh-hero-copy">Browse practical courses, enroll in one click and pick up where you left off.</p>
             <div className="lh-hero-actions">
@@ -49,13 +49,18 @@ export default function Home() {
               <Link className="btn btn-text" to="/login">Log in</Link>
             </div>
           </div>
-          <div className="col-lg-6"><HeroImage /></div>
+          <div className="col-md-6"><HeroImage /></div>
         </div>
       </section>
 
       <section className="section container-narrow">
-        <h2 className="lh-stats-caption">LearnHub right now</h2>
-        {stats.loading && <LoadingState variant="table" count={1} />}
+        <h2 className="lh-home-stats-title">LearnHub right now</h2>
+        {stats.loading && <div role="status">
+          <span className="visually-hidden">Loading LearnHub statistics</span>
+          <div className="lh-home-stats-skeleton" aria-hidden="true">
+            {[1, 2, 3].map(column => <div key={column}><span /><span /></div>)}
+          </div>
+        </div>}
         {stats.error && <ErrorState message={stats.error} onRetry={stats.retry} />}
         {stats.data && (
           <StatRow>
@@ -112,7 +117,7 @@ export default function Home() {
         <Accordion flush className="lh-home-faq">
           {questions.map(([question, answer]) => (
             <Accordion.Item key={question} eventKey={question}>
-              <Accordion.Header>{question}</Accordion.Header>
+              <Accordion.Header as="h3">{question}</Accordion.Header>
               <Accordion.Body>{answer}</Accordion.Body>
             </Accordion.Item>
           ))}

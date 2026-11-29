@@ -58,7 +58,10 @@ export default function Register() {
       const { message, fieldErrors } = getErrorMessage(error)
       if (error.response?.status === 409) showErrors({ email: duplicateEmail })
       else if (Object.keys(fieldErrors).length) showErrors(fieldErrors)
-      else setMessage(message)
+      else {
+        setMessage(message)
+        showErrors({}, true)
+      }
     } finally {
       setSending(false)
     }
@@ -72,7 +75,7 @@ export default function Register() {
         <FormField label="Email" name="email" type="email" autoComplete="email" required
           disabled={sending} error={errors.email} onBlur={validateOnBlur} onChange={clearDuplicateEmail} />
         <PasswordField name="password" autoComplete="new-password" required
-          hint="At least 8 characters with a letter and a number" disabled={sending}
+          hint={errors.password ? undefined : 'At least 8 characters with a letter and a number'} disabled={sending}
           error={errors.password} onBlur={validateOnBlur} />
         <fieldset className="lh-auth-roles" disabled={sending} aria-describedby={errors.role ? 'role-error' : undefined}>
           <legend>I want to</legend>
@@ -80,7 +83,7 @@ export default function Register() {
           <label><input type="radio" name="role" value="instructor" />Teach (instructor)</label>
           {errors.role && <p className="lh-error" id="role-error" role="alert">{errors.role}</p>}
         </fieldset>
-        {message && <p className="lh-error lh-auth-message" role="alert">{message}</p>}
+        {message && <p className="lh-error lh-auth-message" role="alert" tabIndex={-1}>{message}</p>}
         <button className="btn btn-primary lh-auth-submit" type="submit" disabled={sending} aria-busy={sending}>
           {sending ? 'Creating account...' : 'Create account'}
         </button>
