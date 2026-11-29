@@ -3,7 +3,8 @@
 .home-page > .section:first-child { padding-top: var(--lh-space-64); }
 .home-page p { margin-bottom: var(--lh-space-24); }
 .home-page p:last-child { margin-bottom: 0; }
-.home-page .lh-hero-copy { max-width: 55ch; text-wrap: balance; }
+.home-page .lh-home-hero h1 { text-wrap: balance; }
+.home-page .lh-hero-copy { max-width: 65ch; }
 .home-page .lh-hero-actions { display: flex; flex-wrap: wrap; gap: var(--lh-space-8); }
 .home-page .lh-hero-image {
   display: block;

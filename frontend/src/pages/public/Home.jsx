@@ -39,9 +39,9 @@ export default function Home() {
 
   return (
     <div className="home-page lh-home">
-      <section className="section container-narrow">
+      <section className="section container-narrow lh-home-hero">
         <div className="row g-4 align-items-center">
-          <div className="col-lg-6">
+          <div className="col-md-6">
             <h1 className="page-title">Courses taught by people who do the work.</h1>
             <p className="lh-hero-copy">Browse practical courses, enroll in one click and pick up where you left off.</p>
             <div className="lh-hero-actions">
@@ -49,7 +49,7 @@ export default function Home() {
               <Link className="btn btn-text" to="/login">Log in</Link>
             </div>
           </div>
-          <div className="col-lg-6"><HeroImage /></div>
+          <div className="col-md-6"><HeroImage /></div>
         </div>
       </section>
 
