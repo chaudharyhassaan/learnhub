@@ -55,7 +55,12 @@ export default function Home() {
 
       <section className="section container-narrow">
         <h2 className="lh-home-stats-title">LearnHub right now</h2>
-        {stats.loading && <LoadingState variant="table" count={1} />}
+        {stats.loading && <div role="status">
+          <span className="visually-hidden">Loading LearnHub statistics</span>
+          <div className="lh-home-stats-skeleton" aria-hidden="true">
+            {[1, 2, 3].map(column => <div key={column}><span /><span /></div>)}
+          </div>
+        </div>}
         {stats.error && <ErrorState message={stats.error} onRetry={stats.retry} />}
         {stats.data && (
           <StatRow>

@@ -17,6 +17,25 @@
 .home-page .lh-hero-fallback { display: grid; place-items: center; background: var(--lh-sand); }
 .home-page .lh-hero-fallback svg { width: 60%; }
 .home-page .lh-home-stats-title { margin-bottom: var(--lh-space-16); }
+.home-page .lh-home-stats-skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.home-page .lh-home-stats-skeleton > div { padding-inline: var(--lh-space-16); }
+.home-page .lh-home-stats-skeleton > div:first-child { padding-inline-start: 0; }
+.home-page .lh-home-stats-skeleton > div + div { border-inline-start: var(--lh-border); }
+.home-page .lh-home-stats-skeleton span {
+  display: block;
+  background: var(--lh-sand);
+  border-radius: var(--lh-radius);
+  margin-top: var(--lh-space-4);
+  width: 65%;
+  height: var(--lh-space-16);
+}
+.home-page .lh-home-stats-skeleton span:first-child {
+  height: var(--lh-space-48);
+  width: var(--lh-space-32);
+}
 .home-page .lh-stat-row { margin-bottom: 0; }
 .home-page .lh-see-courses, .home-page .lh-home-faq { margin-top: var(--lh-space-16); }
 .home-page .lh-home-steps { list-style: none; padding-left: 0; margin-bottom: 0; }
