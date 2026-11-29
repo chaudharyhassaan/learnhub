@@ -38,7 +38,7 @@ export default function Home() {
   const navigate = useNavigate()
 
   return (
-    <div className="lh-home">
+    <div className="home-page lh-home">
       <section className="section container-narrow">
         <div className="row g-4 align-items-center">
           <div className="col-lg-6">
