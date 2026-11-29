@@ -21,10 +21,11 @@ export default function Login() {
     const form = new FormData(event.currentTarget)
     const email = form.get('email').trim()
     const password = form.get('password')
+    const invalidEmail = event.currentTarget.elements.namedItem('email').validity.typeMismatch
     setMessage('')
-    if (!email || !password) {
+    if (!email || invalidEmail || !password) {
       showErrors({
-        email: email ? '' : 'Enter your email address.',
+        email: invalidEmail ? 'Enter a valid email address.' : email ? '' : 'Enter your email address.',
         password: password ? '' : 'Enter your password.',
       })
       return

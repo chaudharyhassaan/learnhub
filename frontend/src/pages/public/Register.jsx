@@ -75,7 +75,7 @@ export default function Register() {
         <FormField label="Email" name="email" type="email" autoComplete="email" required
           disabled={sending} error={errors.email} onBlur={validateOnBlur} onChange={clearDuplicateEmail} />
         <PasswordField name="password" autoComplete="new-password" required
-          hint="At least 8 characters with a letter and a number" disabled={sending}
+          hint={errors.password ? undefined : 'At least 8 characters with a letter and a number'} disabled={sending}
           error={errors.password} onBlur={validateOnBlur} />
         <fieldset className="lh-auth-roles" disabled={sending} aria-describedby={errors.role ? 'role-error' : undefined}>
           <legend>I want to</legend>
