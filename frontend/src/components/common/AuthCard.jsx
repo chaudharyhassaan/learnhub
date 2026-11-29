@@ -5,7 +5,7 @@ import '../../styles/auth.css'
 // Both forms share the same layout and place the switch panel first on mobile.
 export default function AuthCard({ register = false, children }) {
   return (
-    <div className={`card lh-auth-card${register ? ' lh-auth-register' : ''}`}>
+    <div className={`card auth-page lh-auth-card${register ? ' lh-auth-register' : ''}`}>
       <div className="lh-auth-form">
         <Wordmark />
         <h1 className="page-title">{register ? 'Sign up' : 'Log in'}</h1>
