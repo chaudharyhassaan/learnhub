@@ -35,12 +35,13 @@ export default function Login() {
       await login({ email, password })
     } catch (error) {
       const { message, fieldErrors } = getErrorMessage(error)
-      showErrors(fieldErrors)
       if (error.response?.status === 401) {
         setMessage('Invalid email or password. Check them and try again.')
+        showErrors({}, true)
       } else if (!Object.keys(fieldErrors).length) {
         setMessage(message)
-      }
+        showErrors({}, true)
+      } else showErrors(fieldErrors)
     } finally {
       setSending(false)
     }
@@ -53,7 +54,7 @@ export default function Login() {
           disabled={sending} error={errors.email} />
         <PasswordField name="password" autoComplete="current-password" required
           disabled={sending} error={errors.password} />
-        {message && <p className="lh-error lh-auth-message" role="alert">{message}</p>}
+        {message && <p className="lh-error lh-auth-message" role="alert" tabIndex={-1}>{message}</p>}
         <button className="btn btn-primary lh-auth-submit" type="submit" disabled={sending} aria-busy={sending}>
           {sending ? 'Logging in...' : 'Log in'}
         </button>

@@ -8,14 +8,15 @@ export default function useAuthForm(fieldOrder) {
 
   useEffect(() => {
     if (focusRequest) {
-      formRef.current?.querySelector(`[name="${focusRequest.field}"]`)?.focus()
+      const selector = focusRequest.field ? `[name="${focusRequest.field}"]` : '.lh-auth-message'
+      formRef.current?.querySelector(selector)?.focus()
     }
   }, [focusRequest])
 
-  function showErrors(nextErrors) {
+  function showErrors(nextErrors, showMessage = false) {
     setErrors(nextErrors)
     const field = fieldOrder.find(name => nextErrors[name])
-    if (field) setFocusRequest({ field })
+    if (field || showMessage) setFocusRequest({ field })
   }
 
   return { formRef, errors, setErrors, showErrors }
