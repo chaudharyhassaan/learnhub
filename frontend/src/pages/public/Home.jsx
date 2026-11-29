@@ -59,9 +59,9 @@ export default function Home() {
         {stats.error && <ErrorState message={stats.error} onRetry={stats.retry} />}
         {stats.data && (
           <StatRow>
-            <StatItem label="Courses" value={stats.data.courses.toLocaleString()} />
-            <StatItem label="Learners" value={stats.data.learners.toLocaleString()} />
-            <StatItem label="Instructors" value={stats.data.instructors.toLocaleString()} />
+            <StatItem label="Courses" value={stats.data.courses} />
+            <StatItem label="Learners" value={stats.data.learners} />
+            <StatItem label="Instructors" value={stats.data.instructors} />
           </StatRow>
         )}
       </section>

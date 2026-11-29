@@ -6,7 +6,7 @@ import LoadingState from '../../components/common/LoadingState'
 import PageHeader from '../../components/common/PageHeader'
 import { getMyCourses } from '../../services/courseService'
 import { getTracking } from '../../services/dashboardService'
-import { formatDate } from '../../utils/format'
+import { formatDate, formatDateTime, formatNumber } from '../../utils/locale'
 import usePageTitle from '../../utils/usePageTitle'
 import useHomeData from '../public/useHomeData'
 import '../dashboard/tools.css'
@@ -17,7 +17,7 @@ function Bars({ rows }) {
   const max = Math.max(1, ...rows.map(([, count]) => count))
   return <ul className="lh-tracking-bars">{rows.map(([label, count]) => <li key={label}>
     <span>{label}</span><span className="lh-tracking-track" aria-hidden="true">
-      <span style={{ width: count / max * 100 + '%' }} /></span><strong>{count}</strong>
+      <span style={{ width: count / max * 100 + '%' }} /></span><strong>{formatNumber(count)}</strong>
   </li>)}</ul>
 }
 
@@ -28,7 +28,7 @@ function Students({ rows }) {
       <thead><tr>{['Student', 'Course', 'Progress', 'Time spent', 'Last accessed'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
       <tbody>{rows.map(row => <tr key={row.course._id + ':' + row.studentId}><th scope="row">{row.name}<br /><small>{row.email}</small></th>
         <td>{row.course.title}</td><td>{row.progress}%</td><td>{Math.round(row.totalSeconds / 60)} min</td>
-        <td>{row.lastAccessedAt ? formatDate(row.lastAccessedAt) : 'Not yet'}</td></tr>)}</tbody>
+        <td>{row.lastAccessedAt ? formatDateTime(row.lastAccessedAt) : 'Not yet'}</td></tr>)}</tbody>
     </table>
   </div>
 }
@@ -59,7 +59,7 @@ export default function Tracking() {
       <Students rows={student ? result.data.students.filter(row => row.studentId === student) : result.data.students} />
     </> : <>
       <section><h2>Enrollments in the last 30 days</h2>
-        <Bars rows={result.data.enrollmentsByDay.map(({ date, count }) => [date, count])} /></section>
+        <Bars rows={result.data.enrollmentsByDay.map(({ date, count }) => [formatDate(date), count])} /></section>
       <section><h2>Progress</h2><Bars rows={labels.map(label => [label + '%', result.data.progressBuckets[label]])} /></section>
     </>)}
   </div>

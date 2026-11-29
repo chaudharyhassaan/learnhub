@@ -9,6 +9,7 @@ const { upload } = require('../middleware/upload');
 const quizzes = require('../controllers/quizController');
 const assignments = require('../controllers/assignmentController');
 const studentDashboard = require('../controllers/studentDashboardController');
+const { hasExplicitTimeZone } = require('../utils/locale');
 
 const router = express.Router();
 const manager = authorize('instructor', 'admin');
@@ -16,7 +17,7 @@ const student = authorize('student');
 const courseId = validateObjectId('courseId');
 const recordId = validateObjectId('id');
 const date = name => body(name).isString().bail().isISO8601({ strict: true }).bail()
-  .custom(value => Number.isFinite(Date.parse(value))).withMessage('Enter a valid ISO date.');
+  .custom(hasExplicitTimeZone).withMessage('Enter an ISO date and time with Z or a UTC offset such as +05:00.');
 
 function validQuestion(question) {
   if (!question || typeof question.text !== 'string' || question.text.trim().length < 3 ||

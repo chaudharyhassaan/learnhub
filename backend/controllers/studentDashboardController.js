@@ -14,6 +14,7 @@ const { published } = require('../utils/courseVisibility');
 const { fail } = require('../utils/dashboardAccess');
 const { quizScores, leaderboard } = require('../utils/studentScores');
 const studentUpcoming = require('../utils/studentUpcoming');
+const { dayKey, startOfDay } = require('../utils/locale');
 
 const populatedCourse = { path: 'course', match: published, populate: { path: 'instructor', select: 'name headline' } };
 
@@ -25,9 +26,9 @@ async function enrollmentsFor(student) {
 
 function activityWindow(period) {
   if (period === 'all') return {};
-  const start = new Date();
-  start.setUTCDate(start.getUTCDate() - (period === 'month' ? 29 : 6));
-  return { day: { $gte: start.toISOString().slice(0, 10) } };
+  const now = new Date();
+  const first = startOfDay(now, period === 'month' ? 29 : 6);
+  return { day: { $gte: dayKey(first), $lte: dayKey(now) } };
 }
 
 function hasCertificate(row) {

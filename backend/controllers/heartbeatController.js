@@ -5,8 +5,9 @@ const DailyActivity = require('../models/DailyActivity');
 const { published } = require('../utils/courseVisibility');
 const asyncHandler = require('../utils/asyncHandler');
 const { fail } = require('../utils/dashboardAccess');
+const { dayKey } = require('../utils/locale');
 
-// The enrollment counters and the UTC daily bucket must agree after a retry.
+// Keep enrollment counters and the Pakistan daily bucket in the same transaction.
 module.exports = asyncHandler(async (req, res) => {
   const now = new Date();
   const cutoff = new Date(now.getTime() - 10 * 60 * 1000);
@@ -23,7 +24,7 @@ module.exports = asyncHandler(async (req, res) => {
       lastAccessedAt: { $max: [{ $ifNull: ['$lastAccessedAt', now] }, now] },
     } }], { new: true, updatePipeline: true, session }).select('totalSeconds sessionCount lastAccessedAt').lean();
     if (!enrollment) fail(404, 'You are not enrolled in this course.');
-    const day = now.toISOString().slice(0, 10);
+    const day = dayKey(now);
     await DailyActivity.updateOne({ ...filter, day }, { $inc: { seconds } }, { upsert: true, session });
     return enrollment;
   });

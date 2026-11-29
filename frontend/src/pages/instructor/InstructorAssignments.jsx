@@ -6,8 +6,7 @@ import LoadingState from '../../components/common/LoadingState'
 import PrivateFileLink from '../../components/common/PrivateFileLink'
 import { createAssignment, deleteAssignment, getAssignments, getSubmissions, gradeSubmission, updateAssignment } from '../../services/instructorV2Service'
 import { getSubmissionAccess } from '../../services/learningV2Service'
-import { toIsoDate, toLocalInput } from '../../utils/dateTimeInput'
-import { formatDate } from '../../utils/format'
+import { formatDateTime, toIsoDate, toLocalInput } from '../../utils/locale'
 import useDashboardAction from '../dashboard/useDashboardAction'
 import useHomeData from '../public/useHomeData'
 import CourseWorkPage from './CourseWorkPage'
@@ -25,7 +24,7 @@ function AssignmentEditor({ assignment, courseId, saved, close }) {
     <FormField label="Title" name="title" minLength={2} maxLength={120} required defaultValue={assignment?.title} error={action.fields.title} />
     <FormField label="Description" name="description" as="textarea" maxLength={1000}
       defaultValue={assignment?.description} error={action.fields.description} />
-    <FormField label="Due date" name="dueAt" type="datetime-local" required defaultValue={toLocalInput(assignment?.dueAt)} error={action.fields.dueAt} />
+    <FormField label="Due date (PKT)" name="dueAt" type="datetime-local" required defaultValue={toLocalInput(assignment?.dueAt)} error={action.fields.dueAt} />
     <FormField label="Maximum score" name="maxScore" type="number" min={1} max={10000} step="any" required
       defaultValue={assignment?.maxScore ?? 100} error={action.fields.maxScore} />
     {action.error?.message && <p role="alert" className="lh-error">{action.error.message}</p>}
@@ -57,7 +56,7 @@ function SubmissionTable({ assignment }) {
   return <div className="lh-tool-table" tabIndex={0} role="region" aria-label="Assignment submissions">
     <table className="table"><thead><tr>{['Student', 'Response', 'Grade'].map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
       <tbody>{result.data.submissions.map(submission => <tr key={submission._id}>
-        <th scope="row">{submission.student?.name || 'Learner'}<br /><small>{formatDate(submission.updatedAt)}</small></th>
+        <th scope="row">{submission.student?.name || 'Learner'}<br /><small>{formatDateTime(submission.updatedAt)}</small></th>
         <td><p className="lh-v2-response">{submission.text}</p>
           {submission.hasFile && <><p>{submission.originalName}</p><PrivateFileLink id={submission._id} load={getSubmissionAccess} /></>}</td>
         <td><GradeForm submission={submission} maximum={assignment.maxScore} saved={result.retry} /></td>
@@ -83,7 +82,7 @@ function Assignments({ course }) {
     {result.error && <ErrorState message={result.error} onRetry={result.retry} />}
     {result.data?.assignments.length === 0 && <p>No assignments yet. Create one for this course.</p>}
     {result.data?.assignments.map(assignment => <article className="card lh-v2-content lh-v2-section" key={assignment._id}>
-      <h2>{assignment.title}</h2><p>Due {formatDate(assignment.dueAt)} · {assignment.submissionCount} submissions</p>
+      <h2>{assignment.title}</h2><p>Due {formatDateTime(assignment.dueAt)} · {assignment.submissionCount} submissions</p>
       <div className="lh-v2-actions">
         <button type="button" className="btn btn-outline-primary" onClick={() => setEditor(assignment)}>Edit assignment</button>
         <button type="button" className="btn btn-text" aria-expanded={submissions === assignment._id} onClick={() =>

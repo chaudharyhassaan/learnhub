@@ -110,6 +110,7 @@ module.exports = async function dashboardV2Smoke({ api, test, assert, assertStat
 
     const questions = [{ text: 'Which option is correct?', options: ['A', 'B'], correctIndex: 1 }];
     const quizFields = { title: 'Practice quiz', questions, dueAt: future, passMark: 50 };
+    await check('POST', base + '/quizzes', 400, owner, { ...quizFields, dueAt: future.slice(0, -1) });
     await check('POST', base + '/quizzes', 201, owner, quizFields, body => { data.quiz = body.quiz._id; });
     const quiz = '/quizzes/' + data.quiz;
     await check('PUT', quiz, 200, owner, { ...quizFields, title: 'Updated quiz' });
@@ -126,6 +127,7 @@ module.exports = async function dashboardV2Smoke({ api, test, assert, assertStat
     await check('GET', quiz + '/attempts', 200, owner);
 
     const fields = { title: 'Practice assignment', description: 'Submit an explanation.', dueAt: future };
+    await check('POST', base + '/assignments', 400, owner, { ...fields, dueAt: future.slice(0, -1) });
     await check('POST', base + '/assignments', 201, owner, fields, body => { data.assignment = body.assignment._id; });
     const assignment = '/assignments/' + data.assignment;
     await check('PUT', assignment, 200, owner, { ...fields, maxScore: 50 });

@@ -19,6 +19,7 @@ const LibraryFolder = require('../models/LibraryFolder');
 const removeUnusedFile = require('../utils/sharedFiles');
 const asyncHandler = require('../utils/asyncHandler');
 const logAdminAction = require('../utils/audit');
+const { TIME_ZONE, DAY_MS, dayKey, startOfDay } = require('../utils/locale');
 
 // Same escaping rule as the course search: user text must never act as a regex.
 function escapeRegex(value) {
@@ -143,10 +144,7 @@ const deleteUser = asyncHandler(async (req, res) => {
 
 // GET /api/admin/analytics
 const getAnalytics = asyncHandler(async (req, res) => {
-  // Start of the day six days ago, in UTC, so the seven buckets are predictable.
-  const start = new Date();
-  start.setUTCHours(0, 0, 0, 0);
-  start.setUTCDate(start.getUTCDate() - 6);
+  const start = startOfDay(new Date(), 6);
 
   const [users, courses, enrollments, lessons, roleRows, topRows, dailyRows, averageRows] =
     await Promise.all([
@@ -174,7 +172,7 @@ const getAnalytics = asyncHandler(async (req, res) => {
         { $match: { createdAt: { $gte: start } } },
         {
           $group: {
-            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: TIME_ZONE } },
             count: { $sum: 1 },
           },
         },
@@ -196,9 +194,7 @@ const getAnalytics = asyncHandler(async (req, res) => {
   const enrollmentsLast7Days = [];
 
   for (let index = 0; index < 7; index += 1) {
-    const day = new Date(start);
-    day.setUTCDate(start.getUTCDate() + index);
-    const key = day.toISOString().slice(0, 10);
+    const key = dayKey(new Date(start.getTime() + index * DAY_MS));
 
     enrollmentsLast7Days.push({
       date: key,

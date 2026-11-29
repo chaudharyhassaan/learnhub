@@ -2500,7 +2500,7 @@
           "name": "GET /events",
           "request": {
             "method": "GET",
-            "description": "Read accessible events between two ISO dates (Signed in).",
+            "description": "Read accessible events between two ISO timestamps (Signed in). Use Z or a UTC offset for both boundaries.",
             "url": "{{baseUrl}}/events?from={{from}}&to={{to}}",
             "header": [],
             "auth": {
@@ -2520,7 +2520,7 @@
           "name": "POST /events",
           "request": {
             "method": "POST",
-            "description": "Create a schedule event (Course owner, admin).",
+            "description": "Create a schedule event (Course owner, admin). Start and end require Z or a UTC offset, such as 2026-11-29T11:00:00+05:00.",
             "url": "{{baseUrl}}/events",
             "header": [
               {
@@ -3573,7 +3573,7 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/courses/{{courseId}}/quizzes",
-            "description": "Create a course quiz (Owner/admin).",
+            "description": "Create a course quiz (Owner/admin). If supplied, dueAt requires an ISO timestamp with Z or a UTC offset.",
             "header": [
               {
                 "key": "Content-Type",
@@ -3740,7 +3740,7 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/courses/{{courseId}}/assignments",
-            "description": "Create an assignment (Owner/admin).",
+            "description": "Create an assignment (Owner/admin). Supply dueAt as an ISO timestamp with Z or a UTC offset.",
             "header": [
               {
                 "key": "Content-Type",

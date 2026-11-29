@@ -5,7 +5,7 @@ import LoadingState from '../../components/common/LoadingState'
 import FormField from '../../components/common/FormField'
 import { useAuth } from '../../context/AuthContext'
 import { getContacts, getConversations, getThread, sendMessage } from '../../services/dashboardService'
-import { formatDate } from '../../utils/format'
+import { formatDateTime } from '../../utils/locale'
 import usePageTitle from '../../utils/usePageTitle'
 import useHomeData from '../public/useHomeData'
 import useDashboardAction from './useDashboardAction'
@@ -27,7 +27,7 @@ function Thread({ contactId, refresh }) {
     <h2>{thread.contact.name}</h2>
     <ul className="lh-message-thread">{thread.messages.map(message => <li key={message._id}
       className={message.sender === user.id ? 'lh-own-message' : undefined}>
-      <p>{message.body}</p><small>{formatDate(message.createdAt)}</small>
+      <p>{message.body}</p><small>{formatDateTime(message.createdAt)}</small>
     </li>)}</ul>
     {!thread.messages.length && <p>Send a message to start the conversation.</p>}
     <form onSubmit={event => {

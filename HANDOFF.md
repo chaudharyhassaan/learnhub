@@ -136,6 +136,8 @@ Query parameters on `GET /api/courses`: `search`, `category`, `sort`
 (`newest` | `price_asc` | `price_desc`), `page`, `limit` (max 50).
 
 Course prices and sales amounts are in PKR. The course API validates whole rupees for both prices, and checkout records PKR on each new demo order. The owner will reseed the demo database when the localized fixtures are ready.
+
+Daily analytics and new activity keys use Asia/Karachi. Existing activity keys keep their original UTC-derived dates until reseed. Recorded timestamps stay as instants, with event and deadline forms using PKT. API event timestamps and due dates require Z or an explicit offset.
 Admin user list: `search`, `page`, `limit`.
 
 ### Response shapes

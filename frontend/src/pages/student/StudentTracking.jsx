@@ -3,7 +3,7 @@ import PageHeader from '../../components/common/PageHeader'
 import LoadingState from '../../components/common/LoadingState'
 import ErrorState from '../../components/common/ErrorState'
 import { getStudentTracking } from '../../services/learningV2Service'
-import { formatDate } from '../../utils/format'
+import { formatDateTime } from '../../utils/locale'
 import usePageTitle from '../../utils/usePageTitle'
 import LearningPaths from '../dashboard/LearningPaths'
 import useHomeData from '../public/useHomeData'
@@ -20,7 +20,7 @@ function Courses() {
       <tbody>{result.data.courses.map(item => <tr key={item.course._id}>
         <th scope="row"><Link to={'/courses/' + item.course._id}>{item.course.title}</Link></th>
         <td>{item.progress}%</td><td>{Math.round(item.totalSeconds / 60)} min</td><td>{item.quizAverage}%</td>
-        <td>{item.assignmentsSubmitted} / {item.assignmentsTotal}</td><td>{item.lastAccessedAt ? formatDate(item.lastAccessedAt) : 'Not yet'}</td>
+        <td>{item.assignmentsSubmitted} / {item.assignmentsTotal}</td><td>{item.lastAccessedAt ? formatDateTime(item.lastAccessedAt) : 'Not yet'}</td>
       </tr>)}</tbody>
     </table>
   </div>

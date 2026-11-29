@@ -4,7 +4,7 @@ import CourseCard from '../../components/common/CourseCard'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
 import { getInstructorOverview } from '../../services/dashboardService'
-import { formatMoney } from '../../utils/locale'
+import { formatMoney, formatNumber } from '../../utils/locale'
 import usePageTitle from '../../utils/usePageTitle'
 import Calendar from '../dashboard/Calendar'
 import GroupCards from '../dashboard/GroupCards'
@@ -19,7 +19,7 @@ function duration(seconds) {
 
 function Metrics({ data }) {
   const metrics = [
-    ['Total Users', data.learners.total + ' Learners', '+' + data.learners.newToday + ' Today', People],
+    ['Total Users', formatNumber(data.learners.total) + ' Learners', '+' + formatNumber(data.learners.newToday) + ' Today', People],
     ['Total Earnings', formatMoney(data.earnings.total), '+' + formatMoney(data.earnings.today) + ' Today', Wallet2],
     ['Avg. Learning Time', duration(data.avgLearningSeconds), null, HourglassSplit],
     ['Avg. Access Time', duration(data.avgAccessSeconds), null, Clock],

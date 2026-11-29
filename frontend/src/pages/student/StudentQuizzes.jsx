@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import LoadingState from '../../components/common/LoadingState'
 import ErrorState from '../../components/common/ErrorState'
 import { getMyQuizzes, submitQuiz } from '../../services/learningV2Service'
-import { formatDate } from '../../utils/format'
+import { formatDateTime } from '../../utils/locale'
 import useDashboardAction from '../dashboard/useDashboardAction'
 import useHomeData from '../public/useHomeData'
 
@@ -59,7 +59,7 @@ export default function StudentQuizzes() {
   if (!quizzes.data.quizzes.length) return <p>No quizzes available. Check your courses for upcoming work.</p>
   return <div className="lh-v2-section">{quizzes.data.quizzes.map(quiz => <article className="card lh-v2-content" key={quiz._id}>
     <h2>{quiz.title}</h2>
-    <p><Link to={'/courses/' + quiz.course._id}>{quiz.course.title}</Link>{quiz.dueAt && ' · Due ' + formatDate(quiz.dueAt)}</p>
+    <p><Link to={'/courses/' + quiz.course._id}>{quiz.course.title}</Link>{quiz.dueAt && ' · Due ' + formatDateTime(quiz.dueAt)}</p>
     <p>{quiz.questions.length} questions · Pass mark {quiz.passMark}%</p>
     {quiz.bestAttempt && <p>Best attempt {quiz.bestAttempt.score}% · {quiz.bestAttempt.passed ? 'Passed' : 'Try again'}</p>}
     <div><button className="btn btn-primary" type="button" onClick={() => setActive(quiz)}>

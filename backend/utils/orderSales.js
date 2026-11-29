@@ -1,10 +1,9 @@
 const { Types } = require('mongoose');
 const Order = require('../models/Order');
+const { startOfDay } = require('./locale');
 
 // Total purchases by item owner, even when an order spans multiple instructors.
-module.exports = async function orderSales(user, includeRecent = false) {
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
+module.exports = async function orderSales(user, includeRecent = false, today = startOfDay()) {
   const scope = user.role === 'admin' ? [] : [{ $match: { 'items.instructor': new Types.ObjectId(user.id) } }];
   const [result] = await Order.aggregate([
     { $match: { status: 'paid' } }, ...scope, { $unwind: '$items' }, ...scope,

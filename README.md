@@ -146,7 +146,7 @@ Protected requests use `Authorization: Bearer <token>`.
 | GET | `/api/instructor/tracking` | Instructor, admin | Read 30-day tracking by optional course. |
 | GET | `/api/instructor/students` | Instructor, admin | Read enrolled students and evaluations. |
 | GET | `/api/search` | Signed in | Search scoped courses, students, and groups. |
-| GET | `/api/events` | Signed in | Read accessible events between two ISO dates. |
+| GET | `/api/events` | Signed in | Read accessible events between ISO timestamps with a zone. |
 | POST | `/api/events` | Course owner, admin | Create a schedule event. |
 | PUT | `/api/events/:id` | Course owner, admin | Update a schedule event. |
 | DELETE | `/api/events/:id` | Course owner, admin | Remove a schedule event. |
@@ -230,6 +230,8 @@ Protected requests use `Authorization: Bearer <token>`.
 The public catalogue lists published courses and supports level, duration, price, and minimum-rating filters plus rating and student-count sorting. Catalogue reads accept optional authentication for student flags. Only free courses use direct enrollment. Paid courses use demo checkout (Demo payment, no real money).
 
 All course prices and order amounts are in Pakistani rupees (PKR). When entered, `price` and `originalPrice` must be non-negative whole numbers. New demo orders record `currency: "PKR"`. Price filters use `free`, `under2500`, `2500to5000`, and `over5000`.
+
+The calendar starts on Monday. Dates, event times, due dates and daily analytics use Asia/Karachi (PKT, UTC+05:00). Event start/end times, event query boundaries and assignment or quiz due times sent to the API must be ISO timestamps with `Z` or an explicit offset, such as `2026-11-29T11:00:00+05:00`.
 
 Atlas or a MongoDB replica set is required for checkout, heartbeat updates, and shared library attachments. Seeded library documents illustrate metadata and have no sample binaries.
 

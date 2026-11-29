@@ -7,7 +7,7 @@ import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
 import PrivateFileLink from '../../components/common/PrivateFileLink'
 import { getMyAssignments, getSubmissionAccess, submitAssignment } from '../../services/learningV2Service'
-import { formatDate } from '../../utils/format'
+import { formatDateTime } from '../../utils/locale'
 import usePageTitle from '../../utils/usePageTitle'
 import useDashboardAction from '../dashboard/useDashboardAction'
 import useHomeData from '../public/useHomeData'
@@ -52,7 +52,7 @@ function Assignments() {
   return <div className="lh-v2-section">{result.data.assignments.map(assignment =>
     <article className="card lh-v2-content lh-v2-section" key={assignment._id}>
       <div className="lh-section-heading"><h2>{assignment.title}</h2><span className="lh-level">{assignment.status}</span></div>
-      <p><Link to={'/courses/' + assignment.course._id}>{assignment.course.title}</Link> · Due {formatDate(assignment.dueAt)}</p>
+      <p><Link to={'/courses/' + assignment.course._id}>{assignment.course.title}</Link> · Due {formatDateTime(assignment.dueAt)}</p>
       {assignment.description && <p>{assignment.description}</p>}
       {assignment.submission?.hasFile && <PrivateFileLink id={assignment.submission._id} load={getSubmissionAccess} label="Get submitted file link" />}
       {assignment.status === 'graded' ? <div><strong>Grade {assignment.submission.score} / {assignment.maxScore}</strong>

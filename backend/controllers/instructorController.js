@@ -8,26 +8,21 @@ const courseMetrics = require('../utils/courseMetrics');
 const orderSales = require('../utils/orderSales');
 const { published } = require('../utils/courseVisibility');
 const { courseScope, ownedCourse, escapeRegex } = require('../utils/dashboardAccess');
+const { DAY_MS, dayKey, startOfDay } = require('../utils/locale');
 
 async function courseIds(req) {
   if (req.query.courseId) return [(await ownedCourse(req.user, req.query.courseId))._id];
   return Course.distinct('_id', courseScope(req.user));
 }
 
-function utcStart() {
-  const date = new Date();
-  date.setUTCHours(0, 0, 0, 0);
-  return date;
-}
-
 function initials(name) {
   return name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
 }
 
-// Roll up all scoped enrollments in one query, including unique learners and estimated revenue.
+// Calculate learner counts and order earnings from the same Pakistan day boundary.
 const overview = asyncHandler(async (req, res) => {
   const scope = courseScope(req.user);
-  const today = utcStart();
+  const today = startOfDay();
   const [summary, courses, groups, sales] = await Promise.all([
     Enrollment.aggregate([
       { $lookup: { from: 'courses', localField: 'course', foreignField: '_id', as: 'courseData' } },
@@ -47,7 +42,7 @@ const overview = asyncHandler(async (req, res) => {
     ]),
     Course.find(scope).sort({ createdAt: -1 }).limit(3).populate('instructor', 'name headline').lean(),
     Group.find(scope).sort({ createdAt: -1 }).limit(4).populate('members', 'name').lean(),
-    orderSales(req.user),
+    orderSales(req.user, false, today),
   ]);
   const totals = summary[0];
   res.json({
@@ -78,16 +73,15 @@ function studentRow(enrollment) {
 
 const tracking = asyncHandler(async (req, res) => {
   const rows = (await studentsFor(await courseIds(req))).filter(row => row.student && row.course);
-  const start = utcStart();
-  start.setUTCDate(start.getUTCDate() - 29);
+  const start = startOfDay(new Date(), 29);
   const days = new Map();
   for (let offset = 0; offset < 30; offset++) {
-    const day = new Date(start.getTime() + offset * 86400000);
-    days.set(day.toISOString().slice(0, 10), 0);
+    const day = new Date(start.getTime() + offset * DAY_MS);
+    days.set(dayKey(day), 0);
   }
   const progressBuckets = { 0: 0, '1-49': 0, '50-99': 0, 100: 0 };
   for (const row of rows) {
-    const date = row.createdAt.toISOString().slice(0, 10);
+    const date = dayKey(row.createdAt);
     if (days.has(date)) days.set(date, days.get(date) + 1);
     const bucket = row.progress === 0 ? '0' : row.progress < 50 ? '1-49' : row.progress < 100 ? '50-99' : '100';
     progressBuckets[bucket]++;

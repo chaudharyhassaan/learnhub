@@ -66,6 +66,7 @@ module.exports = async function dashboardSmoke({ api, test, assert, assertStatus
     await check('DELETE', group + '/members/' + studentId, 200, owner);
 
     await check('POST', '/events', 403, other, event);
+    await check('POST', '/events', 400, owner, { ...event, startsAt: event.startsAt.slice(0, -1) });
     await check('POST', '/events', 400, owner, { ...event, endsAt: event.startsAt });
     await check('POST', '/events', 201, owner, event, body => { eventId = body.event._id; });
     await check('GET', calendar, 200, student, undefined, body =>

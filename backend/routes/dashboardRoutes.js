@@ -15,6 +15,7 @@ const paths = require('../controllers/learningPathController');
 const instructor = require('../controllers/instructorController');
 const heartbeat = require('../controllers/heartbeatController');
 const profile = require('../controllers/profileController');
+const { hasExplicitTimeZone } = require('../utils/locale');
 
 const router = express.Router();
 const manager = authorize('instructor', 'admin');
@@ -28,7 +29,7 @@ const throttle = limit => rateLimit({
 });
 
 const isoDate = field => field.isString().bail().isISO8601({ strict: true }).bail()
-  .custom(value => Number.isFinite(Date.parse(value))).withMessage('Enter a valid ISO date.');
+  .custom(hasExplicitTimeZone).withMessage('Enter an ISO date and time with Z or a UTC offset such as +05:00.');
 const eventFields = [
   text('title', 2, 120), text('type', 3, 12).isIn(['lecture', 'assignment', 'exam']),
   id('courseId'), id('groupId').optional({ values: 'null' }),

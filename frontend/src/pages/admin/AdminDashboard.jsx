@@ -5,13 +5,12 @@ import StatRow from '../../components/common/StatRow'
 import LoadingState from '../../components/common/LoadingState'
 import ErrorState from '../../components/common/ErrorState'
 import { getAnalytics, getAuditLogs } from '../../services/adminService'
-import { formatDate } from '../../utils/format'
+import { formatDate, formatDateTime, formatNumber, formatWeekday } from '../../utils/locale'
 import useHomeData from '../public/useHomeData'
 import AdminTable from './AdminTable'
 import './admin.css'
 
 const roles = ['admin', 'instructor', 'student']
-const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' })
 
 // Keep counts in plain text and hide the decorative bar from assistive technology.
 function HorizontalBars({ rows }) {
@@ -19,7 +18,7 @@ function HorizontalBars({ rows }) {
   return <ul className="lh-admin-bars">{rows.map(({ label, count }, index) => (
     <li key={index}><span>{label}</span>
       <div className="lh-admin-track" aria-hidden="true"><div style={{ width: (count / max * 100) + '%' }} /></div>
-      <span>{count}</span>
+      <span>{formatNumber(count)}</span>
     </li>
   ))}</ul>
 }
@@ -31,15 +30,15 @@ function DailyEnrollments({ days }) {
     <div className="lh-admin-days" aria-hidden="true">{days.map(({ date, count }) => (
       <div className="lh-admin-day" key={date}>
         <div className="lh-admin-column">
-          <div className="lh-admin-column-fill" style={{ height: (count / max * 100) + '%' }}><span>{count}</span></div>
+          <div className="lh-admin-column-fill" style={{ height: (count / max * 100) + '%' }}><span>{formatNumber(count)}</span></div>
         </div>
-        <span>{weekday.format(new Date(date))}</span>
+        <span>{formatWeekday(date)}</span>
       </div>
     ))}</div>
     <table className="visually-hidden">
       <caption>Enrollments in the last 7 days</caption>
-      <thead><tr><th scope="col">Date (UTC)</th><th scope="col">Enrollments</th></tr></thead>
-      <tbody>{days.map(({ date, count }) => <tr key={date}><td>{date}</td><td>{count}</td></tr>)}</tbody>
+      <thead><tr><th scope="col">Date (PKT)</th><th scope="col">Enrollments</th></tr></thead>
+      <tbody>{days.map(({ date, count }) => <tr key={date}><td>{formatDate(date)}</td><td>{formatNumber(count)}</td></tr>)}</tbody>
     </table>
   </>
 }
@@ -62,7 +61,7 @@ export default function AdminDashboard() {
           <StatItem label="Courses" value={data.totals.courses} />
           <StatItem label="Enrollments" value={data.totals.enrollments} />
         </StatRow>
-        <p className="lh-admin-summary">Lessons: {data.totals.lessons} / Average progress: {data.averageProgress}%</p>
+        <p className="lh-admin-summary">Lessons: {formatNumber(data.totals.lessons)} / Average progress: {data.averageProgress}%</p>
       </div>
       <section><h2>Users by role</h2>
         <HorizontalBars rows={roles.map(label => ({ label, count: data.usersByRole[label] }))} />
@@ -83,7 +82,7 @@ export default function AdminDashboard() {
       {logs?.length > 0 && <AdminTable label="Recent admin activity" columns={['Who', 'What', 'When']}>
         {logs.map(log => <tr key={log._id}>
           <td>{log.actor.name}</td><td>{log.details || log.action.replaceAll('_', ' ')}</td>
-          <td><time dateTime={log.createdAt}>{formatDate(log.createdAt)}</time></td>
+          <td><time dateTime={log.createdAt}>{formatDateTime(log.createdAt)}</time></td>
         </tr>)}
       </AdminTable>}
     </section>

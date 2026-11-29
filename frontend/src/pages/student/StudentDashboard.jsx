@@ -8,7 +8,7 @@ import LoadingState from '../../components/common/LoadingState'
 import PageHeader from '../../components/common/PageHeader'
 import { useAuth } from '../../context/AuthContext'
 import { getStudentOverview } from '../../services/learningV2Service'
-import { formatDate } from '../../utils/format'
+import { formatDateTime } from '../../utils/locale'
 import usePageTitle from '../../utils/usePageTitle'
 import Calendar from '../dashboard/Calendar'
 import GroupCards from '../dashboard/GroupCards'
@@ -56,7 +56,7 @@ function Upcoming({ entries }) {
     <ul className="lh-dashboard-list">{entries.map((entry, index) => {
       const Icon = eventIcons[entry.type] || Calendar3
       return <li key={index}><Link className="btn btn-text lh-v2-upcoming" to={entry.link}>
-        <Icon aria-hidden="true" /><span><strong>{entry.title}</strong><small>{entry.courseTitle} · {formatDate(entry.dueAt)}</small></span>
+        <Icon aria-hidden="true" /><span><strong>{entry.title}</strong><small>{entry.courseTitle} · {formatDateTime(entry.dueAt)}</small></span>
       </Link></li>
     })}</ul>
   </section>
@@ -75,7 +75,7 @@ export default function StudentDashboard() {
       <PageHeader title={'Welcome back, ' + user.name.trim().split(/\s+/)[0]} description="Pick up where you left off." />
       <section className="lh-v2-section"><div className="lh-section-heading"><h2>My Statistics</h2>
         <FormField label="Period" as="select" value={period} onChange={event => setPeriod(event.target.value)}>
-          <option value="week">This Week</option><option value="month">This Month</option><option value="all">All time</option>
+          <option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="all">All time</option>
         </FormField>
       </div>
         {result.loading && <LoadingState variant="cards" />}

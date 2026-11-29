@@ -7,18 +7,14 @@ import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
 import { getMyCourses } from '../../services/courseService'
 import { createEvent, updateEvent, deleteEvent, getGroups } from '../../services/dashboardService'
+import { calendarParts, pakistanDate, toIsoDate, toLocalInput } from '../../utils/locale'
 import usePageTitle from '../../utils/usePageTitle'
 import useHomeData from '../public/useHomeData'
 import Calendar from './Calendar'
 import useDashboardAction from './useDashboardAction'
 import './tools.css'
 
-function inputTime(value) {
-  const date = new Date(value)
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-}
-
-// Convert the browser's local date and time to the API's ISO timestamps.
+// Convert Pakistan wall-clock form values to API timestamps.
 function EventEditor({ event, courses, groups, close, saved }) {
   const action = useDashboardAction()
   const [confirm, setConfirm] = useState(false)
@@ -27,11 +23,11 @@ function EventEditor({ event, courses, groups, close, saved }) {
   const [dateError, setDateError] = useState('')
   function submit(form) {
     const data = Object.fromEntries(new FormData(form))
-    const start = new Date(data.startsAt)
-    const end = new Date(data.endsAt)
+    const start = toIsoDate(data.startsAt)
+    const end = toIsoDate(data.endsAt)
     if (end <= start) { setDateError('End time must be after start time.'); return }
     setDateError('')
-    const payload = { ...data, groupId: groupId || null, startsAt: start.toISOString(), endsAt: end.toISOString() }
+    const payload = { ...data, groupId: groupId || null, startsAt: start, endsAt: end }
     const request = event._id ? () => updateEvent(event._id, payload) : () => createEvent(payload)
     action.run(request, 'Event saved.', saved)
   }
@@ -57,8 +53,8 @@ function EventEditor({ event, courses, groups, close, saved }) {
             <option key={item._id} value={item._id}>{item.name}</option>
           ))}
         </FormField>
-        <FormField label="Starts" name="startsAt" type="datetime-local" required defaultValue={inputTime(event.startsAt)} error={action.fields.startsAt} />
-        <FormField label="Ends" name="endsAt" type="datetime-local" required defaultValue={inputTime(event.endsAt)} error={dateError || action.fields.endsAt} />
+        <FormField label="Starts (PKT)" name="startsAt" type="datetime-local" required defaultValue={toLocalInput(event.startsAt)} error={action.fields.startsAt} />
+        <FormField label="Ends (PKT)" name="endsAt" type="datetime-local" required defaultValue={toLocalInput(event.endsAt)} error={dateError || action.fields.endsAt} />
         <FormField label="Description (optional)" name="description" as="textarea" defaultValue={event.description} maxLength={500} error={action.fields.description} />
       </Modal.Body>
       <Modal.Footer>
@@ -77,9 +73,8 @@ function EditableSchedule() {
   const [version, setVersion] = useState(0)
   const dataReady = courses.data && groups.data
   function add(day) {
-    const start = new Date(day)
-    start.setHours(9, 0, 0, 0)
-    setEvent({ startsAt: start, endsAt: new Date(start.getTime() + 3600000) })
+    const { year, month, day: date } = calendarParts(day)
+    setEvent({ startsAt: pakistanDate(year, month, date, 9), endsAt: pakistanDate(year, month, date, 10) })
   }
   return <>
     {(courses.loading || groups.loading) && <LoadingState count={1} />}

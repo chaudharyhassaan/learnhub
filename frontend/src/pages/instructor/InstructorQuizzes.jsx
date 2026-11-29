@@ -5,8 +5,7 @@ import LoadingState from '../../components/common/LoadingState'
 import ErrorState from '../../components/common/ErrorState'
 import { getContent } from '../../services/courseV2Service'
 import { createQuiz, deleteQuiz, getQuizAttempts, getQuizzes, updateQuiz } from '../../services/instructorV2Service'
-import { toIsoDate, toLocalInput } from '../../utils/dateTimeInput'
-import { formatDate } from '../../utils/format'
+import { formatDateTime, toIsoDate, toLocalInput } from '../../utils/locale'
 import useDashboardAction from '../dashboard/useDashboardAction'
 import useHomeData from '../public/useHomeData'
 import CourseWorkPage from './CourseWorkPage'
@@ -38,7 +37,7 @@ function QuizEditor({ courseId, quiz, saved, close }) {
     <h2>{quiz ? 'Edit quiz' : 'Create quiz'}</h2>
     <FormField label="Title" name="title" required minLength={2} maxLength={120} defaultValue={quiz?.title} error={action.fields.title} />
     <div className="lh-v2-filters">
-      <FormField label="Due date (optional)" name="dueAt" type="datetime-local" defaultValue={toLocalInput(quiz?.dueAt)} error={action.fields.dueAt} />
+      <FormField label="Due date (optional, PKT)" name="dueAt" type="datetime-local" defaultValue={toLocalInput(quiz?.dueAt)} error={action.fields.dueAt} />
       <FormField label="Pass mark (%)" name="passMark" type="number" step="any" min={0} max={100} defaultValue={quiz?.passMark ?? 60}
         required error={action.fields.passMark} />
       <FormField label="Section (optional)" name="sectionId" as="select" defaultValue={quiz?.section || ''}
@@ -92,7 +91,7 @@ function AttemptTable({ id }) {
       <th key={header} scope="col">{header}</th>)}</tr></thead>
       <tbody>{result.data.attempts.map(attempt => <tr key={attempt._id}>
         <th scope="row">{attempt.student?.name || 'Learner'}</th><td>{attempt.score}%</td>
-        <td>{attempt.passed ? 'Passed' : 'Needs another attempt'}</td><td>{formatDate(attempt.createdAt)}</td>
+        <td>{attempt.passed ? 'Passed' : 'Needs another attempt'}</td><td>{formatDateTime(attempt.createdAt)}</td>
       </tr>)}</tbody>
     </table>
   </div>

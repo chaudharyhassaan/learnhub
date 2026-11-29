@@ -3,9 +3,10 @@ import LoadingState from '../common/LoadingState'
 import Navbar from 'react-bootstrap/Navbar'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { calendarParts } from '../../utils/locale'
 import Wordmark from './Wordmark'
 
-const copyrightYear = new Date().getFullYear()
+const copyrightYear = calendarParts(new Date()).year
 
 // Public navigation follows the active session and closes after a mobile selection.
 export default function PublicLayout() {
