@@ -11,6 +11,7 @@ const Enrollment = require('./models/Enrollment');
 const AuditLog = require('./models/AuditLog');
 const { collections, seedDashboard } = require('./seedDashboard');
 const { collections: v2Collections, seedV2 } = require('./seedV2');
+const { startOfDay } = require('./utils/locale');
 const crypto = require('node:crypto');
 
 // Seeding deletes everything, so production needs an explicit opt in.
@@ -23,14 +24,14 @@ const DEMO_PASSWORD = 'Password123';
 
 const instructorData = [
   { name: 'Amina Khan', email: 'amina@learnhub.test', headline: 'Design and web development instructor' },
-  { name: 'Daniel Okafor', email: 'daniel@learnhub.test', headline: 'Backend development instructor' },
+  { name: 'Usman Malik', email: 'daniel@learnhub.test', headline: 'Backend development instructor' },
 ];
 
 const studentData = [
   { name: 'Sara Ahmed', email: 'sara@learnhub.test' },
   { name: 'Ali Hassan', email: 'ali@learnhub.test' },
-  { name: 'Mei Lin', email: 'mei@learnhub.test' },
-  { name: 'Tom Becker', email: 'tom@learnhub.test' },
+  { name: 'Hira Siddiqui', email: 'mei@learnhub.test' },
+  { name: 'Hamza Iqbal', email: 'tom@learnhub.test' },
 ];
 
 // instructorIndex points at the instructors array above.
@@ -57,7 +58,8 @@ const courseData = [
   {
     title: 'Advanced Node and Express APIs',
     category: 'Programming',
-    price: 49,
+    price: 8500,
+    originalPrice: 11000,
     instructorIndex: 1,
     description:
       'Build production ready APIs with Node.js, Express and MongoDB, including authentication and validation.',
@@ -76,7 +78,8 @@ const courseData = [
   {
     title: 'UI Design Foundations',
     category: 'Design',
-    price: 39,
+    price: 3000,
+    originalPrice: 4500,
     instructorIndex: 0,
     description:
       'A practical introduction to layout, colour and typography for clean, usable interfaces.',
@@ -120,7 +123,8 @@ const courseData = [
   {
     title: 'Business Analytics with Excel',
     category: 'Business',
-    price: 29,
+    price: 5000,
+    originalPrice: 6500,
     instructorIndex: 0,
     description:
       'Use spreadsheets and dashboards to answer real business questions with clear numbers.',
@@ -142,7 +146,8 @@ const courseData = [
   {
     title: 'Python for Data Analysis',
     category: 'Data',
-    price: 59,
+    price: 12000,
+    originalPrice: 15000,
     instructorIndex: 1,
     description:
       'Analyse real datasets with Python, pandas and NumPy, then visualise the results.',
@@ -164,7 +169,8 @@ const courseData = [
   {
     title: 'Spanish for Beginners',
     category: 'Language',
-    price: 19,
+    price: 1500,
+    originalPrice: 2200,
     instructorIndex: 0,
     description:
       'Speak and understand everyday Spanish with short lessons and practical exercises.',
@@ -183,7 +189,8 @@ const courseData = [
   {
     title: 'Public Speaking Confidence',
     category: 'Other',
-    price: 25,
+    price: 2500,
+    originalPrice: 3500,
     instructorIndex: 1,
     description:
       'Practise structure, delivery and confidence for presentations at university and work.',
@@ -243,7 +250,7 @@ async function seed() {
   ]);
 
   const admin = await User.create({
-    name: 'LearnHub Admin',
+    name: 'Bilal Mahmood',
     email: process.env.SEED_ADMIN_EMAIL,
     password: process.env.SEED_ADMIN_PASSWORD,
     role: 'admin',
@@ -266,6 +273,7 @@ async function seed() {
   const courses = [];
   const lessonsByCourse = [];
   const now = new Date();
+  const elapsedToday = now - startOfDay(now);
   const levels = ['Basic', 'Advanced', 'Basic', 'Basic', 'Intermediate', 'Intermediate', 'Basic', 'Intermediate'];
 
   for (const data of courseData) {
@@ -276,7 +284,7 @@ async function seed() {
       price: data.price,
       level: levels[courses.length],
       durationHours: 2 + courses.length / 2,
-      originalPrice: data.price ? data.price + 20 : 0,
+      originalPrice: data.originalPrice ?? 0,
       language: 'English',
       subtitles: ['English', 'Urdu'],
       learningOutcomes: ['Apply the core techniques in a practical exercise.', 'Use feedback to improve your work.'],
@@ -299,6 +307,10 @@ async function seed() {
 
   const enrollmentDocs = enrollmentData.map((data, index) => {
     const courseLessons = lessonsByCourse[data.course];
+    // Keep one demo purchase today and spread the remaining enrollments over the chart.
+    const daysAgo = index === 0 ? 5 : index === 1 ? 0 : index * 3;
+    const createdAt = new Date(startOfDay(now, daysAgo).getTime() + elapsedToday);
+    const lastAccessedAt = new Date(Math.max(createdAt.getTime(), now.getTime() - index * 3600000));
 
     return {
       student: students[data.student]._id,
@@ -309,10 +321,10 @@ async function seed() {
       progress: Math.round((data.completed / courseLessons.length) * 100),
       totalSeconds: data.completed ? 1800 + 600 * data.completed : 0,
       sessionCount: data.completed ? Math.max(1, data.completed - 1) : 0,
-      lastAccessedAt: data.completed ? new Date(now.getTime() - index * 3600000) : undefined,
-      createdAt: new Date(now.getTime() - index * 86400000),
+      lastAccessedAt: data.completed ? lastAccessedAt : undefined,
+      createdAt,
       ...(data.completed === courseLessons.length ? {
-        completedAt: new Date(now.getTime() - index * 86400000),
+        completedAt: lastAccessedAt,
         certificateCode: crypto.randomBytes(5).toString('hex').toUpperCase(),
       } : {}),
     };

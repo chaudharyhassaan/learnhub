@@ -205,12 +205,16 @@ Never read, print or commit `.env` files. Only `.env.example` is committed.
 
 Password for all six: `Password123`
 
-- Instructors: `amina@learnhub.test`, `daniel@learnhub.test`
-- Students: `sara@learnhub.test`, `ali@learnhub.test`, `mei@learnhub.test`,
-  `tom@learnhub.test`
+- Instructors: Amina Khan (`amina@learnhub.test`), Usman Malik (`daniel@learnhub.test`).
+- Students: Sara Ahmed (`sara@learnhub.test`), Ali Hassan (`ali@learnhub.test`),
+  Hira Siddiqui (`mei@learnhub.test`), Hamza Iqbal (`tom@learnhub.test`).
 
-The admin account is created only from `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in
+The Bilal Mahmood admin account uses `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in
 `backend/.env`. Never print those values.
+
+Seed prices range from free to PKR 12,000. The seed uses one Karachi reference day for
+events, deadlines, orders and activity. The interface is English (Pakistan). Help &
+Support carries the owner’s email and phone, and checkout choices are simulated.
 
 ## 7. Design system
 

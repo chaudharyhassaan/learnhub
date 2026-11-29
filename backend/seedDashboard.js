@@ -5,22 +5,24 @@ const Message = require('./models/Message');
 const Notification = require('./models/Notification');
 const Evaluation = require('./models/Evaluation');
 const LearningPath = require('./models/LearningPath');
+const { TIME_ZONE, startOfDay } = require('./utils/locale');
 
 const collections = [Event, Group, Review, Message, Notification, Evaluation, LearningPath];
 
 // Use Karachi wall-clock hours for the demo schedule regardless of the seed host's timezone.
 function scheduleTime(now, dayOffset, hour) {
-  const local = new Date(now.getTime() + 5 * 3600000);
-  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + dayOffset, hour - 5));
+  return new Date(startOfDay(now, -dayOffset).getTime() + hour * 3600000);
 }
 
 async function seedDashboard({ instructors, students, courses, enrollments, now }) {
   const instructor = instructors[0]._id;
+  const spanishDay = new Intl.DateTimeFormat('en-PK', { timeZone: TIME_ZONE, weekday: 'long' })
+    .format(scheduleTime(now, 5, 15));
   const groupSpecs = [
-    ['React Study Circle', 0, 'Today 11am-1pm'],
-    ['Design Studio', 2, 'Today 2pm-4pm'],
-    ['Excel Lab', 4, 'Tomorrow 10am-11am'],
-    ['Spanish Practice', 6, 'Friday 4pm-5pm'],
+    ['React Study Circle', 0, 'Today 5 pm to 6 pm PKT'],
+    ['Design Studio', 2, 'Today 2 pm to 4 pm PKT'],
+    ['Excel Lab', 4, 'Tomorrow 10 am to 11 am PKT'],
+    ['Spanish Practice', 6, spanishDay + ' 3 pm to 4 pm PKT'],
   ];
   await Group.insertMany(groupSpecs.map(([name, index, meetingLabel]) => {
     const course = courses[index]._id;

@@ -22,7 +22,7 @@ const steps = [
 ]
 
 const questions = [
-  ['Is LearnHub free?', 'Enrolling is free in this version. Prices are shown for reference.'],
+  ['Is LearnHub free?', 'You can enrol directly in free courses. Courses with a price in PKR use demo checkout. No money is charged.'],
   ['Can I teach on LearnHub?', 'Yes. Register as an instructor to create courses and upload lessons.'],
   ['What can I upload as a lesson?', 'PDF, MP4, PNG and JPG files up to 50 MB, or a link.'],
   ['How is my progress saved?', 'Each time you mark a lesson complete we save it to your account.'],

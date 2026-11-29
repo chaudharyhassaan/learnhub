@@ -23,9 +23,10 @@ function PrintableCertificate({ id }) {
     <article className="card lh-v2-certificate">
       <Award size={64} aria-hidden="true" />
       <p>LearnHub</p><h1>Certificate of Completion</h1>
-      <p>Awarded to</p><h2>{studentName}</h2>
-      <p>For completing</p><h2>{courseTitle}</h2>
-      <p>Instructor {instructorName} · {formatDate(completedAt)}</p>
+      <p>LearnHub certifies that</p><h2>{studentName}</h2>
+      <p>successfully completed</p><h2>{courseTitle}</h2>
+      {instructorName && <p>Course instructor {instructorName}</p>}
+      <p>Completed on {formatDate(completedAt)}</p>
       <p>Certificate code <strong>{certificateCode}</strong></p>
     </article>
   </div>

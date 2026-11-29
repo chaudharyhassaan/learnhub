@@ -99,11 +99,15 @@ npm.cmd run preview -- --port 4173 --strictPort
 
 ## Demo accounts
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | Value of `SEED_ADMIN_EMAIL` | Value of `SEED_ADMIN_PASSWORD` |
-| Instructor | `amina@learnhub.test`, `daniel@learnhub.test` | `Password123` |
-| Student | `sara@learnhub.test`, `ali@learnhub.test`, `mei@learnhub.test`, `tom@learnhub.test` | `Password123` |
+| Role | Name | Login email | Password |
+| --- | --- | --- | --- |
+| Admin | Bilal Mahmood | The `SEED_ADMIN_EMAIL` you set | the `SEED_ADMIN_PASSWORD` you set |
+| Instructor | Amina Khan | `amina@learnhub.test` | `Password123` |
+| Instructor | Usman Malik | `daniel@learnhub.test` | `Password123` |
+| Student | Sara Ahmed | `sara@learnhub.test` | `Password123` |
+| Student | Ali Hassan | `ali@learnhub.test` | `Password123` |
+| Student | Hira Siddiqui | `mei@learnhub.test` | `Password123` |
+| Student | Hamza Iqbal | `tom@learnhub.test` | `Password123` |
 
 These instructor and student credentials are for the demo database. Choose a private password for the admin account.
 
@@ -227,11 +231,13 @@ Protected requests use `Authorization: Bearer <token>`.
 | DELETE | `/api/library/files/:id` | Owner/admin | Delete a library record and clean up an unused file. |
 | GET | `/api/library/files/:id/access` | Owner/admin | Issue a private library link. |
 
-The public catalogue lists published courses and supports level, duration, price, and minimum-rating filters plus rating and student-count sorting. Catalogue reads accept optional authentication for student flags. Only free courses use direct enrollment. Paid courses use demo checkout (Demo payment, no real money).
+The public catalogue lists published courses and supports level, duration, price, and minimum-rating filters plus rating and student-count sorting. Catalogue reads accept optional authentication for student flags. Free courses use direct enrolment. Priced courses use demo checkout with the simulated options Card, Bank transfer and Mobile wallet. No money is charged and no payment details are collected.
 
 All course prices and order amounts are in Pakistani rupees (PKR). When entered, `price` and `originalPrice` must be non-negative whole numbers. New demo orders record `currency: "PKR"`. Price filters use `free`, `under2500`, `2500to5000`, and `over5000`.
 
 The calendar starts on Monday. Dates, event times, due dates and daily analytics use Asia/Karachi (PKT, UTC+05:00). Event start/end times, event query boundaries and assignment or quiz due times sent to the API must be ISO timestamps with `Z` or an explicit offset, such as `2026-11-29T11:00:00+05:00`.
+
+The demo seed calculates dates relative to the current Karachi day. Amina’s schedule includes lectures at 11 am and 2 pm PKT on the day you seed. Quiz and assignment deadlines use 5 pm PKT, and learning activity uses Karachi day keys.
 
 Atlas or a MongoDB replica set is required for checkout, heartbeat updates, and shared library attachments. Seeded library documents illustrate metadata and have no sample binaries.
 
@@ -289,7 +295,7 @@ After Vercel assigns the frontend URL, set that exact origin in Render's `CLIENT
 
 ## Known limitations
 
-- Enrollment is free and displayed course prices are informational. The project has no payment processing.
+- The checkout options simulate payment. The project has no payment processing.
 - Render's free tier uses an ephemeral disk. Uploaded files can disappear after a redeploy or restart. Link lessons are unaffected. [Render free service limitations](https://render.com/docs/free)
 
 ## Author

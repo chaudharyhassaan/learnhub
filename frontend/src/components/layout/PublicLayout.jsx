@@ -39,7 +39,7 @@ export default function PublicLayout() {
     <footer className="lh-footer"><div className="container-narrow">
       <Wordmark />
       <nav aria-label="Footer"><Link to="/courses">Courses</Link><Link to="/login">Log in</Link><Link to="/register">Sign up</Link></nav>
-      <small>© {copyrightYear} LearnHub</small>
+      <small>© {copyrightYear} LearnHub. All rights reserved.</small>
     </div></footer>
   </div>
 }

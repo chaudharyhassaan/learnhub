@@ -3139,7 +3139,7 @@
     },
     {
       "name": "Dashboard v2",
-      "description": "Run individual requests with disposable records. Public catalogue reads also accept the student token for cart and wishlist flags. Checkout uses demo payments.",
+      "description": "Run individual requests with disposable records. Public catalogue reads also accept the student token for cart and wishlist flags. Checkout is simulated and accepts course IDs without payment details.",
       "item": [
         {
           "name": "PATCH /courses/:id/status",

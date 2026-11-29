@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import PageHeader from '../../components/common/PageHeader'
 import ErrorState from '../../components/common/ErrorState'
+import FormField from '../../components/common/FormField'
 import LoadingState from '../../components/common/LoadingState'
 import { checkout, getOrders, removeCart } from '../../services/courseV2Service'
 import { formatMoney, formatPrice } from '../../utils/locale'
@@ -36,6 +37,11 @@ export default function Cart() {
       </li>)}</ul>
       <p><strong>Total {formatMoney(chosen?.price ?? cart.data.total)}</strong></p>
       <div><p>Demo payment, no real money</p>
+        <FormField label="Demo payment option" as="select" hint="For demonstration only. No payment details are collected.">
+          <option>Card</option>
+          <option>Bank transfer</option>
+          <option>Mobile wallet</option>
+        </FormField>
         <button className="btn btn-primary" type="button" disabled={action.busy}
           onClick={() => action.run(() => checkout(chosen ? [chosen._id] : undefined), 'Checkout complete.', data => {
             cart.retry()
