@@ -117,7 +117,7 @@ export default function Home() {
         <Accordion flush className="lh-home-faq">
           {questions.map(([question, answer]) => (
             <Accordion.Item key={question} eventKey={question}>
-              <Accordion.Header>{question}</Accordion.Header>
+              <Accordion.Header as="h3">{question}</Accordion.Header>
               <Accordion.Body>{answer}</Accordion.Body>
             </Accordion.Item>
           ))}
