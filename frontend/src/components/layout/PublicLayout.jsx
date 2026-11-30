@@ -4,7 +4,7 @@ import Navbar from 'react-bootstrap/Navbar'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { calendarParts } from '../../utils/locale'
-import Wordmark from './Wordmark'
+import BrandLogo from '../common/BrandLogo'
 
 const copyrightYear = calendarParts(new Date()).year
 
@@ -18,7 +18,7 @@ export default function PublicLayout() {
     <a className="lh-skip-link" href="#main-content">Skip to content</a>
     <header className="lh-nav-shell"><Navbar expand="lg" expanded={expanded} onToggle={setExpanded}
       className="container-narrow" aria-label="Main navigation">
-      <Wordmark onClick={close} />
+      <BrandLogo onClick={close} />
       <Navbar.Toggle aria-controls="public-menu" />
       <Navbar.Collapse id="public-menu">
         <NavLink className="lh-nav-link" to="/courses" onClick={close}>Courses</NavLink>
@@ -37,7 +37,7 @@ export default function PublicLayout() {
       <Suspense fallback={<LoadingState />}><Outlet /></Suspense>
     </main>
     <footer className="lh-footer"><div className="container-narrow">
-      <Wordmark />
+      <BrandLogo />
       <nav aria-label="Footer"><Link to="/courses">Courses</Link><Link to="/login">Log in</Link><Link to="/register">Sign up</Link></nav>
       <small>© {copyrightYear} LearnHub. All rights reserved.</small>
     </div></footer>
