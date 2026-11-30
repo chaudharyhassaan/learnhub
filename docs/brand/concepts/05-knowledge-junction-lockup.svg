@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 287 64" role="img" aria-labelledby="title">
+<title id="title">Knowledge Junction LearnHub lockup</title>
+<g fill="none" stroke="#3A2418" stroke-width="5" stroke-linecap="round">
+<path d="M30 16v9m8 9h10m-22 6-8 8"/>
+</g>
+<path fill="#3A2418" fill-rule="evenodd" d="M22 24h18v18H22zm6 6v6h6v-6z"/>
+<g fill="#6B4A2E"><circle cx="30" cy="11" r="6"/><circle cx="53" cy="34" r="6"/><circle cx="14" cy="52" r="6"/></g>
+<g transform="translate(78 14) scale(1.04)"><g fill="none" stroke="#3A2418" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path transform="translate(0 0)" d="M4 4V32H20"/>
+<path transform="translate(23 0)" d="M21 22H4C4 15 8 11 13 11C18 11 21 15 21 22ZM4 22C4 29 8 33 14 33C17 33 20 32 22 30"/>
+<path transform="translate(48 0)" d="M19 15C17 12 14 11 11 11C6 11 3 16 3 22C3 28 6 33 11 33C14 33 17 31 19 28M19 12V32"/>
+<path transform="translate(73 0)" d="M4 12V32M4 21C6 15 10 12 15 12"/>
+<path transform="translate(91 0)" d="M4 12V32M4 20C7 14 10 12 14 12C19 12 21 15 21 20V32"/>
+<path transform="translate(116 0)" d="M4 4V32M25 4V32M4 18H25"/>
+<path transform="translate(146 0)" d="M4 12V24C4 29 6 32 11 32C15 32 18 29 21 24M21 12V32"/>
+<path transform="translate(171 0)" d="M4 4V32M4 17C7 13 10 11 14 11C19 11 22 16 22 22C22 28 19 33 14 33C10 33 7 31 4 28"/>
+</g></g>
+</svg>
