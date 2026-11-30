@@ -2,6 +2,12 @@
 
 [Contact sheet](concepts/00-contact-sheet.png) · [Size and background test](concepts/00-size-test.png)
 
+## Selected logo
+
+**10 Open Window** is used in the public navbar and footer, including on Login and Register. The split arch suggests an entrance into a workshop, and the bottom step points to making progress through practical work.
+
+[Mark](logo-mark.svg) · [Light mark](logo-mark-light.svg) · [Lockup](logo-lockup.svg)
+
 ## Concept list
 
 - **01 Margin Spine.** A book spine turns into the foot of an L, with a separate page curling into its inside corner. [Mark](concepts/01-margin-spine.svg) · [One colour](concepts/01-margin-spine-mono.svg) · [Lockup](concepts/01-margin-spine-lockup.svg) · [Preview](concepts/01-margin-spine.png)
