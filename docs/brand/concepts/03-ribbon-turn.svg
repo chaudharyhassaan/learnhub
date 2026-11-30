@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<title id="title">Ribbon Turn</title>
+<path fill="#3A2418" d="M11 8h14v33h31l-6 7 6 7H14a3 3 0 0 1-3-3z"/>
+<path fill="#A88462" d="M32 8h8v16l-4-3-4 3z"/>
+</svg>

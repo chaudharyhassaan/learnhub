@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<title id="title">Knowledge Junction</title>
+<g fill="none" stroke="#3A2418" stroke-width="5" stroke-linecap="round">
+<path d="M30 16v9m8 9h10m-22 6-8 8"/>
+</g>
+<path fill="#3A2418" fill-rule="evenodd" d="M22 24h18v18H22zm6 6v6h6v-6z"/>
+<g fill="#6B4A2E"><circle cx="30" cy="11" r="6"/><circle cx="53" cy="34" r="6"/><circle cx="14" cy="52" r="6"/></g>
+</svg>

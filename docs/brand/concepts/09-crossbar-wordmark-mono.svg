@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 213 64" role="img" aria-labelledby="title">
+<title id="title">Crossbar Wordmark in one colour</title>
+<g transform="translate(3 13)"><g fill="none" stroke="#3A2418" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path transform="translate(0 0)" d="M4 4V32H20"/>
+<path transform="translate(23 0)" d="M21 22H4C4 15 8 11 13 11C18 11 21 15 21 22ZM4 22C4 29 8 33 14 33C17 33 20 32 22 30"/>
+<path transform="translate(48 0)" d="M19 15C17 12 14 11 11 11C6 11 3 16 3 22C3 28 6 33 11 33C14 33 17 31 19 28M19 12V32"/>
+<path transform="translate(73 0)" d="M4 12V32M4 21C6 15 10 12 15 12"/>
+<path transform="translate(91 0)" d="M4 12V32M4 20C7 14 10 12 14 12C19 12 21 15 21 20V32"/>
+<path transform="translate(116 0)" d="M4 4V32M25 4V32M4 17H12L17 13H25"/>
+<path transform="translate(146 0)" d="M4 12V24C4 29 6 32 11 32C15 32 18 29 21 24M21 12V32"/>
+<path transform="translate(171 0)" d="M4 4V32M4 17C7 13 10 11 14 11C19 11 22 16 22 22C22 28 19 33 14 33C10 33 7 31 4 28"/>
+</g></g>
+</svg>

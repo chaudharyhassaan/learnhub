@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<title id="title">Margin Spine in one colour</title>
+<path fill="#3A2418" d="M10 7h12v38h28v12H10z"/>
+<path fill="#3A2418" d="M28 9h22v22l-9 8H28zm14 21v4l5-4z" fill-rule="evenodd"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<title id="title">Study Path</title>
+<path fill="none" stroke="#3A2418" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M10 52h13V37h13V22h11"/>
+<circle fill="#6B4A2E" cx="53" cy="11" r="6"/>
+</svg>
