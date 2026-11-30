@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Book, Bookshelf, BoxArrowRight, Calendar3, ChevronDown, Diagram3, Gear, GraphUp, Grid, Inbox, People, QuestionCircle, ClipboardCheck, Compass, Folder2, Heart } from 'react-bootstrap-icons'
-import Wordmark from './Wordmark'
+import BrandLogo from '../common/BrandLogo'
 
 const inbox = ['Inbox', '/dashboard/inbox', Inbox]
 const schedule = ['Schedule', '/dashboard/schedule', Calendar3]
@@ -68,7 +68,7 @@ function NavigationGroup({ item, onSelect }) {
 // Desktop and mobile share the same role-specific navigation.
 export default function Sidebar({ role, onSelect, onLogout }) {
   return <div className="lh-sidebar-content">
-    <Wordmark onClick={onSelect} />
+    <BrandLogo onClick={onSelect} />
     <nav aria-label="Dashboard navigation">{links[role].map(item => (
       Array.isArray(item[1])
         ? <NavigationGroup key={item[0]} item={item} onSelect={onSelect} />

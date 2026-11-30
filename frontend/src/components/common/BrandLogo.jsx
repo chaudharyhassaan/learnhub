@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-// Keep the public identity separate from the dashboard wordmark.
+// Share the same geometry and accessible home link across the public and dashboard layouts.
 export default function BrandLogo({ size = 32, variant = 'dark', onClick }) {
   const light = variant === 'light'
   const style = light ? { color: 'var(--lh-sand)', '--lh-ring': '2px solid var(--lh-sand)' } : undefined
