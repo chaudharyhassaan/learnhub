@@ -1,5 +1,7 @@
 # LearnHub
 
+<img src="docs/brand/logo-lockup.svg" alt="LearnHub Open Window logo" width="280" />
+
 LearnHub is a MERN learning management system for browsing courses, publishing lessons, and tracking learning progress. Students enroll and continue lessons from their dashboards, instructors manage course content, and administrators manage accounts and review platform activity.
 
 - Repository: [chaudharyhassaan/learnhub](https://github.com/chaudharyhassaan/learnhub)
