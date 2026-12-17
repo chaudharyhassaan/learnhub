@@ -1,12 +1,14 @@
-import { Suspense, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import LoadingState from '../common/LoadingState'
 import Navbar from 'react-bootstrap/Navbar'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { calendarParts } from '../../utils/locale'
 import BrandLogo from '../common/BrandLogo'
+import LogoutButton from '../common/LogoutButton'
 
 const copyrightYear = calendarParts(new Date()).year
+const ThemeToggle = lazy(() => import('../common/ThemeToggle'))
 
 // Public navigation follows the active session and closes after a mobile selection.
 export default function PublicLayout() {
@@ -25,11 +27,12 @@ export default function PublicLayout() {
         <div className="lh-account-links">
           {user ? <>
             <NavLink className="lh-nav-link" to="/dashboard" onClick={close}>Dashboard</NavLink>
-            <button type="button" className="btn btn-text" onClick={() => { logout(); close() }}>Log out</button>
+            <LogoutButton className="btn btn-text" onLogout={() => { logout(); close() }}>Log out</LogoutButton>
           </> : <>
             <NavLink className="lh-nav-link" to="/login" onClick={close}>Log in</NavLink>
             <NavLink className="btn btn-primary" to="/register" onClick={close}>Sign up</NavLink>
           </>}
+          <Suspense fallback={<span className="lh-theme-toggle" aria-hidden="true" />}><ThemeToggle /></Suspense>
         </div>
       </Navbar.Collapse>
     </Navbar></header>
@@ -38,7 +41,8 @@ export default function PublicLayout() {
     </main>
     <footer className="lh-footer"><div className="container-narrow">
       <BrandLogo />
-      <nav aria-label="Footer"><Link to="/courses">Courses</Link><Link to="/login">Log in</Link><Link to="/register">Sign up</Link></nav>
+      <nav aria-label="Footer"><Link to="/courses">Courses</Link><Link to="/login">Log in</Link>
+        <Link to="/register">Sign up</Link><Link to="/information/privacy">Privacy and site information</Link></nav>
       <small>© {copyrightYear} LearnHub. All rights reserved.</small>
     </div></footer>
   </div>

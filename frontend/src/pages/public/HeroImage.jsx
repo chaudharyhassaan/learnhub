@@ -4,7 +4,8 @@ import { useState } from 'react'
 export default function HeroImage() {
   const [missing, setMissing] = useState(false)
   if (!missing) {
-    return <img src="/images/hero.jpg" className="lh-hero-image" alt="" onError={() => setMissing(true)} />
+    return <img src="/images/hero.webp" className="lh-hero-image" width="1440" height="1000"
+      alt="Two learners studying together at a laptop" fetchPriority="high" onError={() => setMissing(true)} />
   }
   return (
     <div className="lh-hero-image lh-hero-fallback">

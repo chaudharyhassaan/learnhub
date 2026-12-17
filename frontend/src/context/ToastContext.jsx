@@ -21,7 +21,11 @@ export function ToastProvider({ children }) {
     {children}
     <div className="lh-toasts" aria-live="polite" aria-relevant="additions">
       {messages.map(item => <Toast key={item.id} role="status" aria-live="polite" delay={5000} autohide onClose={() => dismiss(item.id)}>
-        <Toast.Header><strong className={'me-auto lh-' + item.type}>{item.type === 'success' ? 'Success' : 'Error'}</strong></Toast.Header>
+        <Toast.Header>
+          <strong className={'me-auto lh-toast-status lh-' + item.type}>
+            {item.type === 'success' ? 'Success' : 'Error'}
+          </strong>
+        </Toast.Header>
         <Toast.Body>{item.message}</Toast.Body>
       </Toast>)}
     </div>

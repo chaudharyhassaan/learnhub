@@ -63,8 +63,7 @@
 .lh-stat, .lh-page-header > div, .lh-course-info, .lh-workspace { min-width: 0; }
 .lh-sidebar nav a:active, .lh-nav-link:active { background-color: var(--lh-sand); color: var(--lh-ink); }
 .lh-public .navbar-toggler:focus-visible { box-shadow: none; }
-.lh-nav-link.active, .lh-account-links .active { font-weight: var(--lh-semibold); text-decoration: underline; text-decoration-color: var(--lh-walnut); text-underline-offset: var(--lh-space-4); }
-.lh-account-links .btn-primary.active { text-decoration-color: var(--lh-sand); }
+.lh-nav-link.active, .lh-account-links .active { font-weight: var(--lh-semibold); }
 .navbar-toggler { min-height: var(--lh-target); min-width: var(--lh-target); color: var(--lh-espresso); }
 .navbar-toggler:hover { background: var(--lh-sand); }
 .lh-public-main { width: 100%; flex: 1; padding-block: var(--lh-space-48); }

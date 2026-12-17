@@ -75,7 +75,8 @@ function QuizEditor({ courseId, quiz, saved, close }) {
       <button type="button" className="btn btn-outline-primary" disabled={questions.length >= 20}
         onClick={() => setQuestions(current => [...current, blankQuestion()])}>Add question</button>
       <button type="button" className="btn btn-text" onClick={close} disabled={action.busy}>Cancel</button>
-      <button type="submit" className="btn btn-primary" disabled={action.busy || content.loading || Boolean(content.error)}>Save quiz</button>
+      <ProgressButton type="submit" className="btn-primary" loading={action.busy}
+        disabled={content.loading || Boolean(content.error)}>Save quiz</ProgressButton>
     </div>
   </form>
 }
@@ -138,3 +139,4 @@ export default function InstructorQuizzes() {
     {course => <Quizzes course={course} key={course._id} />}
   </CourseWorkPage>
 }
+import ProgressButton from '../../components/common/ProgressButton'

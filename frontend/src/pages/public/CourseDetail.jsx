@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Accordion from 'react-bootstrap/Accordion'
-import { ArrowLeft, Check2 } from 'react-bootstrap-icons'
+import { ArrowLeft, Award, Book, Check2, Clock } from 'react-bootstrap-icons'
 import Avatar from '../../components/common/Avatar'
 import CourseThumb from '../../components/common/CourseThumb'
 import CourseRating from '../../components/common/CourseRating'
@@ -22,6 +22,20 @@ function LessonList({ lessons, choose }) {
     <span>{lesson.title} <small>{lesson.durationMinutes || 0} min</small></span>
     {lesson.isPreview && <button className="btn btn-text" type="button" onClick={() => choose(lesson)}>Preview</button>}
   </li>)}</ol>
+}
+
+// Keep long descriptions readable without pushing the course content farther down.
+function CourseOverview({ description = '' }) {
+  const boundary = description.length > 320 ? description.lastIndexOf(' ', 280) : -1
+  const split = boundary > 120 ? boundary : -1
+  return <section>
+    <h2>Course Overview</h2>
+    <p className="lh-course-description">{split === -1 ? description : description.slice(0, split) + '…'}</p>
+    {split !== -1 && <details className="lh-overview-more">
+      <summary>Continue reading</summary>
+      <p className="lh-course-description">{description.slice(split).trimStart()}</p>
+    </details>}
+  </section>
 }
 
 // Keep the content response separate so it can retry without resetting purchase state.
@@ -63,9 +77,13 @@ function CoursePage({ id }) {
     lessons.find(lesson => lesson.isPreview && lesson.type === 'video') || lessons.find(lesson => lesson.isPreview)
   const fields = [
     ['Audio language', course.language], ['Subtitles', course.subtitles?.join(', ') || 'None'],
-    ['Sections', course.sectionCount], ['Lessons', course.lessonCount], ['Total hours', course.durationHours],
-    ['Assignments and tests', course.assignmentCount + course.quizCount], ['Access', 'Full lifetime access'],
-    ['Certificate of Completion', course.hasCertificate ? 'Included' : 'Unavailable'],
+    ['Sections', course.sectionCount], ['Assignments and tests', (course.assignmentCount ?? 0) + (course.quizCount ?? 0)],
+    ['Access', 'Full lifetime access'],
+  ]
+  const highlights = [
+    [Book, course.lessonCount + (course.lessonCount === 1 ? ' lesson' : ' lessons')],
+    [Clock, course.durationHours + (course.durationHours === 1 ? ' hour' : ' hours')],
+    [Award, course.hasCertificate ? 'Certificate included' : 'No certificate'],
   ]
   return <div className="lh-tool-page">
     <Link to="/courses" className="btn btn-text lh-fit-button"><ArrowLeft aria-hidden="true" />Courses</Link>
@@ -82,16 +100,24 @@ function CoursePage({ id }) {
             {course.instructor?.headline && <p className="mb-0">{course.instructor.headline}</p>}
           </div></div>
         <CourseActions course={course} onEnrolled={() => setEnrollment(value => value + 1)} setCanReview={setCanReview} />
-        <div ref={media} tabIndex={-1} aria-label="Course preview">
+        <div ref={media} tabIndex={-1} aria-label="Course preview" className="lh-course-media">
           {preview ? <LessonContent key={preview._id} lesson={preview} preview /> : <CourseThumb title={course.title} thumbnail={course.thumbnail} />}
         </div>
-        <section><h2>Course Overview</h2><p className="lh-course-description">{course.description}</p></section>
+        <ul className="lh-course-highlights" aria-label="Course at a glance">
+          {highlights.map(([Icon, label]) => <li key={label}><Icon aria-hidden="true" />{label}</li>)}
+        </ul>
+        <CourseOverview description={course.description} />
         {course.learningOutcomes?.length > 0 && <section><h2>What you'll learn</h2><ul className="lh-v2-checklist">
           {course.learningOutcomes.map((outcome, index) => <li key={index}><Check2 aria-hidden="true" />{outcome}</li>)}
         </ul></section>}
-        <section><h2>About this course</h2><dl className="lh-v2-facts">
-          {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl></section>
+        <Accordion className="lh-course-facts">
+          <Accordion.Item eventKey="facts">
+            <Accordion.Header>About this course</Accordion.Header>
+            <Accordion.Body><dl className="lh-v2-facts mb-0">
+              {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl></Accordion.Body>
+          </Accordion.Item>
+        </Accordion>
         <CourseReviews course={course} canReview={canReview} refreshCourse={() => { setEnrollment(0); detail.retry() }} />
       </div>
       <Content result={content} choose={lesson => { setActive(lesson._id); media.current?.focus() }} published={course.status !== 'draft'} />

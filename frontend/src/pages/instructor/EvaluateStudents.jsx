@@ -21,7 +21,7 @@ function EvaluationForm({ student, courseId }) {
       defaultValue={student.evaluation?.score} error={action.fields.score} />
     <FormField label={'Feedback for ' + student.name} name="feedback" as="textarea" maxLength={500}
       defaultValue={student.evaluation?.feedback} error={action.fields.feedback} />
-    <button className="btn btn-outline-primary" type="submit" disabled={action.busy}>Save evaluation</button>
+    <ProgressButton className="btn-outline-primary" type="submit" loading={action.busy}>Save evaluation</ProgressButton>
   </form>
 }
 
@@ -57,3 +57,4 @@ export default function EvaluateStudents() {
     {courseId && <StudentTable key={courseId} courseId={courseId} />}
   </div>
 }
+import ProgressButton from '../../components/common/ProgressButton'

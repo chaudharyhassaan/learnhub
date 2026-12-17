@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import FormField from '../../components/common/FormField'
-import ProgressBar from '../../components/common/ProgressBar'
+import ProgressButton from '../../components/common/ProgressButton'
+import RangeField from '../../components/common/RangeField'
+import ToggleSwitch from '../../components/common/ToggleSwitch'
 import { useToast } from '../../context/ToastContext'
 import { createLesson } from '../../services/lessonService'
 import getErrorMessage from '../../utils/getErrorMessage'
@@ -21,7 +23,7 @@ export default function AddLessonForm({ courseId, sectionId, onAdded }) {
   const [source, setSource] = useState('file')
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
-  const [progress, setProgress] = useState(0)
+  const [progress, setProgress] = useState(null)
   const [saving, setSaving] = useState(false)
   const toast = useToast()
 
@@ -52,7 +54,7 @@ export default function AddLessonForm({ courseId, sectionId, onAdded }) {
     setMessage('')
     if (Object.keys(nextErrors).length) return
 
-    setProgress(0)
+    setProgress(null)
     setSaving(true)
     try {
       await createLesson(courseId, payload, ({ loaded, total }) => {
@@ -75,9 +77,9 @@ export default function AddLessonForm({ courseId, sectionId, onAdded }) {
     <form className="lh-instructor-form" onSubmit={submit} noValidate>
       <h3>Add a lesson</h3>
       <FormField name="title" label="Title" required maxLength={120} disabled={saving} error={errors.title} />
-      <FormField name="durationMinutes" label="Duration (minutes)" type="number" min={0} max={600}
+      <RangeField name="durationMinutes" label="Duration (minutes)" min={0} max={600} step={1} unit="min"
         defaultValue={0} disabled={saving} error={errors.durationMinutes} />
-      <label className="lh-v2-check"><input name="isPreview" type="checkbox" disabled={saving} /> Allow preview</label>
+      <ToggleSwitch name="isPreview" disabled={saving} label="Allow preview" />
       <FormField label="Lesson source" as="select" value={source} disabled={saving}
         onChange={event => { setSource(event.target.value); setErrors({}); setMessage('') }}>
         <option value="file">Upload a file</option>
@@ -89,12 +91,12 @@ export default function AddLessonForm({ courseId, sectionId, onAdded }) {
       ) : (
         <FormField name="contentUrl" label="Link" type="url" required disabled={saving} error={errors.contentUrl} />
       )}
-      {saving && source === 'file' && <ProgressBar label="Lesson upload progress" value={progress} />}
       {message && <p className="lh-error" role="alert">{message}</p>}
       <div className="lh-instructor-actions">
-        <button type="submit" className="btn btn-primary" disabled={saving} aria-busy={saving}>
-          {saving ? 'Adding lesson...' : 'Add lesson'}
-        </button>
+        <ProgressButton type="submit" className="btn-primary" loading={saving}
+          progress={source === 'file' ? progress : null} loadingLabel={source === 'file' ? 'Uploading...' : 'Adding lesson...'}>
+          Add lesson
+        </ProgressButton>
       </div>
     </form>
   )

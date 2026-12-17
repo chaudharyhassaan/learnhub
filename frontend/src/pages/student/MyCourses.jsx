@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import EmptyState from '../../components/common/EmptyState'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
+import SlidingTabs from '../../components/common/SlidingTabs'
 import PageHeader from '../../components/common/PageHeader'
 import { getMyCourses } from '../../services/enrollmentService'
 import useHomeData from '../public/useHomeData'
@@ -30,12 +31,12 @@ export default function MyCourses() {
   return (
     <div className="lh-student-page">
       <PageHeader title="My courses" />
-      <div className="lh-student-filters" role="group" aria-label="Filter my courses">
+      <SlidingTabs label="Filter my courses">
         {filters.map(filter => (
           <button key={filter.label} type="button" className="btn btn-text"
             aria-pressed={selected === filter} onClick={() => select(filter)}>{filter.label}</button>
         ))}
-      </div>
+      </SlidingTabs>
       {result.loading && <LoadingState variant="cards" />}
       {result.error && <ErrorState message={result.error} onRetry={result.retry} />}
       {courses && (courses.length ? <EnrolledCourses courses={courses} /> : (

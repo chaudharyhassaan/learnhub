@@ -1,0 +1,88 @@
+.lh-theme-toggle {
+  display: inline-flex;
+  width: var(--lh-target);
+  min-height: var(--lh-target);
+  flex: 0 0 var(--lh-target);
+  padding: 0;
+}
+
+/* Keep the light palette intact. Bootstrap components inherit the dark tokens too. */
+:root[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --lh-bg: #18120f;
+  --lh-surface: #231b17;
+  --lh-stone: #ddcbbd;
+  --lh-espresso: #f8e8d7;
+  --lh-ink: #fff3e7;
+  --lh-walnut: #ddb391;
+  --lh-caramel: #b48a69;
+  --lh-sand: #49382f;
+  --lh-sand-tint: #32251f;
+  --lh-line: rgba(247, 226, 207, 0.19);
+  --lh-success: #96d5a3;
+  --lh-danger: #ffa89a;
+  --lh-danger-hover: #f69383;
+  --lh-pressed: #f0c6a6;
+  --lh-shadow: 0 8px 32px rgba(0, 0, 0, 0.23);
+  --bs-body-color: var(--lh-stone);
+  --bs-body-bg: var(--lh-bg);
+  --bs-emphasis-color: var(--lh-ink);
+  --bs-secondary-color: var(--lh-stone);
+  --bs-secondary-bg: var(--lh-sand);
+  --bs-tertiary-bg: var(--lh-sand-tint);
+  --bs-border-color: var(--lh-line);
+  --bs-link-color: var(--lh-walnut);
+  --bs-link-hover-color: var(--lh-ink);
+  --bs-form-invalid-color: var(--lh-danger);
+  --bs-form-invalid-border-color: var(--lh-danger);
+  --bs-form-valid-color: var(--lh-success);
+  --bs-form-valid-border-color: var(--lh-success);
+}
+
+[data-bs-theme="dark"] .form-check-input:checked {
+  background-color: #926342;
+  border-color: var(--lh-walnut);
+}
+[data-bs-theme="dark"] .lh-auth-panel,
+[data-bs-theme="dark"] .lh-home-cta {
+  --lh-espresso: #3c2a21;
+  --lh-ink: #493329;
+  --lh-pressed: #291b15;
+  --lh-sand: #f2ddc8;
+  --lh-surface: #fff3e7;
+  --lh-bg: #fbebdb;
+}
+[data-bs-theme="dark"] .lh-auth-panel .btn-outline-primary:hover {
+  --bs-btn-hover-bg: #291b15;
+  --bs-btn-hover-border-color: var(--lh-sand);
+}
+
+/* The new page snapshot is revealed through an ink silhouette. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme-wipe]::view-transition { pointer-events: none; }
+  :root[data-theme-wipe]::view-transition-group(root),
+  :root[data-theme-wipe]::view-transition-old(root),
+  :root[data-theme-wipe]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-theme-wipe]::view-transition-new(root) {
+    z-index: 1;
+    mask-image: url('./ink-wipe.svg');
+    mask-mode: alpha;
+    mask-repeat: no-repeat;
+    animation: lh-ink-wipe 2200ms cubic-bezier(0.45, 0.1, 0.55, 0.9) both;
+  }
+}
+
+@keyframes lh-ink-wipe {
+  from {
+    mask-size: 0 0;
+    mask-position: var(--lh-wipe-x) var(--lh-wipe-y);
+  }
+  to {
+    mask-size: calc(2 * var(--lh-wipe-radius)) calc(2 * var(--lh-wipe-radius));
+    mask-position: calc(var(--lh-wipe-x) - var(--lh-wipe-radius))
+      calc(var(--lh-wipe-y) - var(--lh-wipe-radius));
+  }
+}

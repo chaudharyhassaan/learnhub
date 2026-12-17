@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import Offcanvas from 'react-bootstrap/Offcanvas'
 import { Cart3, List } from 'react-bootstrap-icons'
 import { Link } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import Sidebar from './Sidebar'
-import DashboardSearch from './DashboardSearch'
 import DashboardNotifications from './DashboardNotifications'
 import getInitials from '../../utils/getInitials'
 import '../../styles/portal.css'
+
+const DashboardSearch = lazy(() => import('./DashboardSearch'))
+const ThemeToggle = lazy(() => import('../common/ThemeToggle'))
 
 // Bootstrap keeps keyboard focus inside the mobile navigation while it is open.
 export default function DashboardFrame({ user, title, subtitle, onLogout, children }) {
@@ -29,12 +31,15 @@ export default function DashboardFrame({ user, title, subtitle, onLogout, childr
           <strong>{title}</strong>
           {subtitle && <p>{subtitle}</p>}
         </div>
-        <DashboardSearch role={user.role} />
+        <Suspense fallback={<div className="lh-portal-search" aria-label="Loading search" aria-busy="true" />}>
+          <DashboardSearch role={user.role} />
+        </Suspense>
         {cart && <Link className="btn btn-outline-primary lh-v2-cart-link" to="/dashboard/student/cart"
           aria-label={count === undefined ? 'Cart' : 'Cart, ' + count + ' items'}>
           <Cart3 size={20} aria-hidden="true" />{count > 0 && <span aria-hidden="true">{count}</span>}
         </Link>}
         <DashboardNotifications />
+        <Suspense fallback={<span className="lh-theme-toggle" aria-hidden="true" />}><ThemeToggle /></Suspense>
         <div className="lh-portal-profile">
           <span className="lh-avatar" aria-hidden="true">{getInitials(user.name)}</span>
           <div><strong>{user.name}</strong>

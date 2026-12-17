@@ -14,9 +14,16 @@ import './styles/shared.css'
 import './pages/dashboard/tools.css'
 import './styles/v2.css'
 import AppRoutes from './routes/AppRoutes'
+import InteractionEffects from './components/common/InteractionEffects'
+import './styles/interactions.css'
+import './styles/surfaces.css'
+import './styles/colorMode.css'
+import { restoreTheme } from './utils/theme'
 
+restoreTheme()
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
+    <InteractionEffects />
     <AuthProvider>
       <ToastProvider><CartProvider><AppRoutes /></CartProvider></ToastProvider>
     </AuthProvider>

@@ -304,3 +304,5 @@ After Vercel assigns the frontend URL, set that exact origin in Render's `CLIENT
 
 - Name: [Your name]
 - Batch: [Your batch]
+
+LearnHub is my MERN Stack final project. I used AI for some coding assistance.

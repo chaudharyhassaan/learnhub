@@ -1,6 +1,6 @@
 import usePageTitle from '../../utils/usePageTitle'
 import { useState } from 'react'
-import AuthCard from '../../components/common/AuthCard'
+import ProgressButton from '../../components/common/ProgressButton'
 import FormField from '../../components/common/FormField'
 import PasswordField from '../../components/common/PasswordField'
 import { useAuth } from '../../context/AuthContext'
@@ -49,17 +49,15 @@ export default function Login() {
   }
 
   return (
-    <AuthCard>
-      <form noValidate ref={formRef} onSubmit={submit}>
-        <FormField label="Email" name="email" type="email" autoComplete="email" required
-          disabled={sending} error={errors.email} />
-        <PasswordField name="password" autoComplete="current-password" required
-          disabled={sending} error={errors.password} />
-        {message && <p className="lh-error lh-auth-message" role="alert" tabIndex={-1}>{message}</p>}
-        <button className="btn btn-primary lh-auth-submit" type="submit" disabled={sending} aria-busy={sending}>
-          {sending ? 'Logging in...' : 'Log in'}
-        </button>
-      </form>
-    </AuthCard>
+    <form noValidate ref={formRef} onSubmit={submit}>
+      <FormField label="Email" name="email" type="email" autoComplete="email" required
+        disabled={sending} error={errors.email} />
+      <PasswordField name="password" autoComplete="current-password" required
+        disabled={sending} error={errors.password} />
+      {message && <p className="lh-error lh-auth-message" role="alert" tabIndex={-1}>{message}</p>}
+      <ProgressButton className="btn-primary lh-auth-submit" type="submit" loading={sending} loadingLabel="Logging in...">
+        Log in
+      </ProgressButton>
+    </form>
   )
 }

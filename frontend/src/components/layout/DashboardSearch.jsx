@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Mic, StopFill } from 'react-bootstrap-icons'
+import { Mic, Search, StopFill } from 'react-bootstrap-icons'
 import { searchDashboard } from '../../services/dashboardService'
 import getErrorMessage from '../../utils/getErrorMessage'
 
@@ -20,12 +20,15 @@ export default function DashboardSearch({ role }) {
   const [attempt, setAttempt] = useState(0)
   const [listening, setListening] = useState(false)
   const [voiceError, setVoiceError] = useState('')
+  const [expanded, setExpanded] = useState(false)
   const recognition = useRef(null)
   const input = useRef(null)
+  const launcher = useRef(null)
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
   const query = value.trim()
   const open = query.length >= 2 && openedAt === location.key
   const current = result?.query === query && result.attempt === attempt ? result : null
+  const showField = expanded || Boolean(value) || listening
 
   useEffect(() => {
     if (!open) return
@@ -42,6 +45,23 @@ export default function DashboardSearch({ role }) {
   }, [open, query, attempt])
 
   useEffect(() => () => recognition.current?.abort(), [])
+
+  function expandSearch() {
+    setExpanded(true)
+    requestAnimationFrame(() => input.current?.focus())
+  }
+
+  useEffect(() => {
+    function shortcut(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setExpanded(true)
+        requestAnimationFrame(() => input.current?.focus())
+      }
+    }
+    document.addEventListener('keydown', shortcut)
+    return () => document.removeEventListener('keydown', shortcut)
+  }, [])
 
   function voiceSearch() {
     if (recognition.current) {
@@ -72,17 +92,31 @@ export default function DashboardSearch({ role }) {
     }
   }
 
-  return <div className="lh-portal-search" role="search" onBlur={event => {
-    if (!event.currentTarget.contains(event.relatedTarget)) setOpenedAt('')
+  return <div className={'lh-portal-search' + (showField ? ' is-expanded' : '')} role="search" onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setOpenedAt('')
+      if (!value && !listening) setExpanded(false)
+    }
   }} onKeyDown={event => {
-    if (event.key === 'Escape') { input.current?.focus(); setOpenedAt('') }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      setOpenedAt('')
+      setValue('')
+      setExpanded(false)
+      recognition.current?.abort()
+      requestAnimationFrame(() => launcher.current?.focus())
+    }
   }}>
     <div className="lh-portal-search-field">
-      <input ref={input} className="form-control" type="search" aria-label="Search courses or students"
+      <button ref={launcher} type="button" className="btn btn-outline-primary lh-search-launch" onClick={expandSearch}
+        aria-label="Open course and student search" aria-expanded={showField} title="Search (Ctrl+K or Command+K)">
+        <Search aria-hidden="true" />
+      </button>
+      {showField && <input ref={input} className="form-control" type="search" aria-label="Search courses or students"
         placeholder="Search courses or students" maxLength={50} value={value}
         onFocus={() => setOpenedAt(location.key)}
-        onChange={event => { setValue(event.target.value); setOpenedAt(location.key) }} />
-      {SpeechRecognition && <button type="button" className="btn btn-outline-primary" onClick={voiceSearch}
+        onChange={event => { setValue(event.target.value); setOpenedAt(location.key) }} />}
+      {SpeechRecognition && showField && <button type="button" className="btn btn-outline-primary" onClick={voiceSearch}
         aria-label={listening ? 'Stop voice search' : 'Start voice search'} aria-pressed={listening}>
         {listening ? <StopFill aria-hidden="true" /> : <Mic aria-hidden="true" />}
       </button>}

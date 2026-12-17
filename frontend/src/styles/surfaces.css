@@ -1,0 +1,167 @@
+/* Navigation uses solid state changes and short movement within each control. */
+.lh-nav-link { padding-inline: var(--lh-space-8); border-radius: var(--lh-radius); }
+.lh-nav-link.active { background: var(--lh-sand-tint); }
+.lh-nav-link:hover, .btn-text:hover { background-color: var(--lh-sand-tint); }
+.lh-nav-link:active, .btn-text:active { background-color: var(--lh-sand); }
+.lh-nav-link, .lh-sidebar nav a, .lh-nav-group {
+  transition: background-color var(--lh-motion-fast), color var(--lh-motion-fast);
+}
+.lh-sidebar nav a > svg, .lh-direction-link > :last-child {
+  flex-shrink: 0;
+  transition: translate var(--lh-motion-fast) ease-out;
+}
+@media (hover: hover) {
+  .lh-sidebar nav a:hover > svg, .lh-direction-link:hover > :last-child { translate: 4px 0; }
+}
+
+/* Keep the underlying native select, including where customizable pickers are unavailable. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .form-select:not([multiple]):not([size]), .form-select::picker(select) { appearance: base-select; }
+  /* Bootstrap's background chevron stays anchored independently of the animated picker. */
+  .form-select::picker-icon { display: none; }
+  .form-select::picker(select) {
+    margin-block: var(--lh-space-4);
+    padding: var(--lh-space-4);
+    border: var(--lh-border);
+    border-radius: var(--lh-image-radius);
+    color: var(--lh-espresso);
+    background: var(--lh-surface);
+    box-shadow: var(--lh-shadow);
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity var(--lh-motion-fast) ease-out, translate var(--lh-motion-fast) ease-out,
+      overlay var(--lh-motion-fast) allow-discrete, display var(--lh-motion-fast) allow-discrete;
+  }
+  .form-select:open::picker(select) { opacity: 1; translate: none; }
+  @starting-style {
+    .form-select:open::picker(select) { opacity: 0; translate: 0 -4px; }
+  }
+  .form-select option {
+    min-height: var(--lh-target);
+    padding: var(--lh-space-8);
+    border-radius: var(--lh-radius);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .form-select option:checked { background: var(--lh-sand-tint); font-weight: var(--lh-semibold); }
+  .form-select option:hover:not(:disabled) { background: var(--lh-sand); }
+  .form-select option:disabled { color: var(--lh-stone); }
+  .form-select option:focus-visible { outline-offset: -2px; }
+}
+
+.lh-tracking-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--lh-space-16);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 304px), 1fr));
+}
+.lh-tracking-card { height: 100%; display: grid; gap: var(--lh-space-16); padding: var(--lh-space-16); }
+.lh-tracking-card header { display: flex; align-items: center; gap: var(--lh-space-12); min-width: 0; }
+.lh-tracking-card h2 { font-size: var(--lh-h3); margin: 0; }
+.lh-tracking-thumb { width: 64px; flex-shrink: 0; }
+.lh-tracking-thumb .lh-thumb { border-radius: var(--lh-radius); font-size: var(--lh-subhead); }
+.lh-tracking-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--lh-space-8);
+  border-block-start: var(--lh-border);
+  padding-block-start: var(--lh-space-12);
+  margin: 0;
+}
+.lh-tracking-metrics dt { font-size: var(--lh-caption); font-weight: var(--lh-regular); }
+.lh-tracking-metrics dd { margin: 0; color: var(--lh-espresso); font-weight: var(--lh-semibold); }
+.lh-tracking-card > a { justify-self: start; align-self: end; }
+.lh-tracking-card .progress-bar { transform-origin: left; animation: lh-progress-enter var(--lh-motion-normal) ease-out; }
+@keyframes lh-progress-enter { from { scale: 0 1; } to { scale: 1; } }
+
+.lh-course-media { border-radius: var(--lh-card-radius); }
+.lh-course-highlights {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lh-space-12) var(--lh-space-24);
+  margin: 0;
+  padding: var(--lh-space-16);
+  border-radius: var(--lh-image-radius);
+  background: var(--lh-sand-tint);
+  color: var(--lh-espresso);
+}
+.lh-course-highlights li { display: flex; align-items: center; gap: var(--lh-space-8); }
+.lh-course-highlights svg { flex-shrink: 0; color: var(--lh-walnut); }
+.lh-course-facts .accordion-item { border-radius: var(--lh-image-radius); }
+.lh-course-facts .accordion-button:hover { background: var(--lh-sand-tint); }
+.lh-overview-more summary {
+  min-height: var(--lh-target);
+  padding: var(--lh-space-8);
+  border-radius: var(--lh-radius);
+  color: var(--lh-walnut);
+  cursor: pointer;
+}
+.lh-overview-more summary:hover { background: var(--lh-sand-tint); }
+.lh-overview-more[open] p { animation: lh-thread-enter var(--lh-motion-fast) ease-out; }
+
+.lh-inbox-grid.lh-inbox-surface {
+  gap: 0;
+  background: var(--lh-surface);
+  border: var(--lh-border);
+  border-radius: var(--lh-card-radius);
+  box-shadow: var(--lh-shadow);
+}
+.lh-inbox-surface aside, .lh-inbox-pane { min-width: 0; padding: var(--lh-space-16); }
+.lh-inbox-pane { min-height: 360px; border-inline-start: var(--lh-border); }
+.lh-inbox-surface .lh-inbox-contacts { margin: var(--lh-space-16) 0 0; display: grid; gap: var(--lh-space-4); }
+.lh-inbox-contacts .lh-conversation { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.lh-inbox-contacts .lh-conversation:hover { background: var(--lh-sand); }
+.lh-conversation-copy { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.lh-conversation-copy small { max-width: 100%; }
+.lh-conversation-count {
+  background: var(--lh-espresso);
+  color: var(--lh-surface);
+  border-radius: var(--lh-radius);
+  padding-inline: var(--lh-space-8);
+  font-size: var(--lh-caption);
+}
+.lh-thread-content { display: grid; gap: var(--lh-space-12); animation: lh-thread-enter var(--lh-motion-fast) ease-out; }
+.lh-thread-heading { display: flex; align-items: center; gap: var(--lh-space-8); padding-bottom: var(--lh-space-12); border-bottom: var(--lh-border); }
+.lh-thread-heading h2 { margin: 0; }
+.lh-thread-heading small { text-transform: capitalize; }
+.lh-thread-scroll { min-height: 144px; max-height: 384px; overflow: auto; padding: var(--lh-space-8); }
+.lh-thread-scroll .lh-message-thread { max-height: none; overflow: visible; margin: 0; }
+.lh-message-thread li { overflow-wrap: anywhere; }
+.lh-message-thread time { font-size: var(--lh-caption); }
+.lh-thread-compose { border-top: var(--lh-border); padding-top: var(--lh-space-12); }
+.lh-thread-compose > .btn { margin-top: var(--lh-space-12); }
+.lh-inbox-empty { display: grid; place-items: center; align-content: center; gap: var(--lh-space-12); min-height: 280px; text-align: center; }
+.lh-thread-back { display: none; }
+@keyframes lh-thread-enter { from { translate: 0 4px; } to { translate: none; } }
+@media (max-width: 767.98px) {
+  .lh-inbox-pane { border-inline-start: 0; border-block-start: var(--lh-border); min-height: 0; }
+  .lh-inbox-surface.has-thread aside, .lh-inbox-surface:not(.has-thread) .lh-inbox-pane { display: none; }
+  .lh-inbox-surface.has-thread .lh-inbox-pane { border: 0; }
+  .lh-thread-back { display: inline-flex; margin-bottom: var(--lh-space-8); }
+}
+.lh-order-summary {
+  max-width: 544px;
+  padding: var(--lh-space-16);
+  animation: lh-thread-enter var(--lh-motion-fast) ease-out;
+}
+.lh-order-summary h2 { display: flex; align-items: center; gap: var(--lh-space-8); }
+.lh-order-summary h2 svg { color: var(--lh-success); flex-shrink: 0; }
+.lh-order-summary p { margin: 0; }
+.lh-toast-status.lh-success { animation: lh-confirm-pulse var(--lh-motion-normal) ease-out; }
+@keyframes lh-confirm-pulse {
+  50% { scale: 1.16; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-order-summary, .lh-toast-status.lh-success { animation: none; }
+  .lh-nav-link, .lh-sidebar nav a, .lh-nav-group, .lh-sidebar nav a > svg, .lh-direction-link > :last-child,
+  .lh-tracking-card .progress-bar, .lh-thread-content, .lh-overview-more[open] p { animation: none; transition: none; }
+  .lh-sidebar nav a:hover > svg, .lh-direction-link:hover > :last-child { translate: none; }
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    .form-select::picker(select) { transition: none; }
+  }
+}

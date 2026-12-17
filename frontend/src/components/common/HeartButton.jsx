@@ -18,13 +18,16 @@ export default function HeartButton({ course, onChange }) {
     <Heart aria-hidden="true" />
   </Link>
   const Icon = active ? HeartFill : Heart
-  return <button type="button" className="btn btn-outline-primary lh-heart" aria-pressed={active} disabled={action.busy}
+  return <button type="button" className="btn btn-outline-primary lh-heart" aria-pressed={active}
+    disabled={action.busy} aria-busy={action.busy}
     aria-label={(active ? 'Remove from wishlist: ' : 'Save to wishlist: ') + course.title}
     onClick={() => action.run(() => (active ? removeWish : addWish)(course._id),
       active ? 'Removed from wishlist.' : 'Saved to wishlist.', () => {
         setWished(!active)
         onChange?.()
       })}>
-    <Icon aria-hidden="true" />
+    {!action.busy && <span key={String(active)} className={'lh-heart-shape' + (active ? ' is-active' : '')}>
+      <Icon aria-hidden="true" />
+    </span>}
   </button>
 }

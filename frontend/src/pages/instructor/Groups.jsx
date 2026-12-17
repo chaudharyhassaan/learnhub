@@ -27,7 +27,8 @@ function GroupForm({ group, courses, saved }) {
       {courses.map(course => <option value={course._id} key={course._id}>{course.title}</option>)}
     </FormField>}
     <FormField label="Meeting label" name="meetingLabel" defaultValue={group?.meetingLabel} maxLength={40} error={action.fields.meetingLabel} />
-    <button className="btn btn-primary" type="submit" disabled={action.busy || (!courseId && !courses.length)}>Save group</button>
+    <ProgressButton className="btn-primary" type="submit" loading={action.busy}
+      disabled={!courseId && !courses.length}>Save group</ProgressButton>
   </form>
 }
 
@@ -58,7 +59,7 @@ function Members({ group, refresh }) {
         <option value="">Choose a student</option>
         {available.map(student => <option value={student.studentId} key={student.studentId}>{student.name}</option>)}
       </FormField>
-      <button className="btn btn-primary" type="submit" disabled={action.busy || !studentId}>Add member</button>
+      <ProgressButton className="btn-primary" type="submit" loading={action.busy} disabled={!studentId}>Add member</ProgressButton>
     </form>}
   </section>
 }
@@ -103,3 +104,4 @@ export default function Groups() {
       })} />}
   </div>
 }
+import ProgressButton from '../../components/common/ProgressButton'

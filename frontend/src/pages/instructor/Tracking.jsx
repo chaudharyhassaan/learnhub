@@ -3,6 +3,7 @@ import { NavLink, useParams, useSearchParams } from 'react-router-dom'
 import FormField from '../../components/common/FormField'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
+import SlidingTabs from '../../components/common/SlidingTabs'
 import PageHeader from '../../components/common/PageHeader'
 import { getMyCourses } from '../../services/courseService'
 import { getTracking } from '../../services/dashboardService'
@@ -44,10 +45,10 @@ export default function Tracking() {
   const student = query.get('student')
   return <div className="lh-tool-page">
     <PageHeader title="Tracking" />
-    <nav className="lh-tool-tabs" aria-label="Tracking views">
+    <SlidingTabs label="Tracking views">
       <NavLink className="btn btn-text" to="/dashboard/instructor/tracking/courses">Courses</NavLink>
       <NavLink className="btn btn-text" to="/dashboard/instructor/tracking/students">Students</NavLink>
-    </nav>
+    </SlidingTabs>
     {courses.error && <ErrorState message={courses.error} onRetry={courses.retry} />}
     {courses.data && <FormField label="Course" as="select" value={courseId} onChange={event => setCourseId(event.target.value)}>
       <option value="">All courses</option>{courses.data.courses.map(course => <option key={course._id} value={course._id}>{course.title}</option>)}
