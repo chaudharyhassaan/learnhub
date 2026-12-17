@@ -17,16 +17,8 @@
 /* Keep the underlying native select, including where customizable pickers are unavailable. */
 @supports (appearance: base-select) and selector(::picker(select)) {
   .form-select:not([multiple]):not([size]), .form-select::picker(select) { appearance: base-select; }
-  .form-select:not([multiple]):not([size]) { background-image: none; padding-inline-end: var(--lh-space-12); }
-  .form-select::picker-icon {
-    content: '';
-    flex: 0 0 var(--lh-space-8);
-    block-size: var(--lh-space-8);
-    margin-inline: auto var(--lh-space-4);
-    border-inline-end: 2px solid var(--lh-walnut);
-    border-block-end: 2px solid var(--lh-walnut);
-    transform: translateY(-2px) rotate(45deg);
-  }
+  /* Bootstrap's background chevron stays anchored independently of the animated picker. */
+  .form-select::picker-icon { display: none; }
   .form-select::picker(select) {
     margin-block: var(--lh-space-4);
     padding: var(--lh-space-4);
