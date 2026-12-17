@@ -17,7 +17,10 @@ import AppRoutes from './routes/AppRoutes'
 import InteractionEffects from './components/common/InteractionEffects'
 import './styles/interactions.css'
 import './styles/surfaces.css'
+import './styles/colorMode.css'
+import { restoreTheme } from './utils/theme'
 
+restoreTheme()
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <InteractionEffects />

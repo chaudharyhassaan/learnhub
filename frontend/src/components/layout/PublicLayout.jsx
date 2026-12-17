@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import LoadingState from '../common/LoadingState'
 import Navbar from 'react-bootstrap/Navbar'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
@@ -7,6 +7,7 @@ import { calendarParts } from '../../utils/locale'
 import BrandLogo from '../common/BrandLogo'
 
 const copyrightYear = calendarParts(new Date()).year
+const ThemeToggle = lazy(() => import('../common/ThemeToggle'))
 
 // Public navigation follows the active session and closes after a mobile selection.
 export default function PublicLayout() {
@@ -30,6 +31,7 @@ export default function PublicLayout() {
             <NavLink className="lh-nav-link" to="/login" onClick={close}>Log in</NavLink>
             <NavLink className="btn btn-primary" to="/register" onClick={close}>Sign up</NavLink>
           </>}
+          <Suspense fallback={<span className="lh-theme-toggle" aria-hidden="true" />}><ThemeToggle /></Suspense>
         </div>
       </Navbar.Collapse>
     </Navbar></header>

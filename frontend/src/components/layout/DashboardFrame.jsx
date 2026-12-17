@@ -9,6 +9,7 @@ import getInitials from '../../utils/getInitials'
 import '../../styles/portal.css'
 
 const DashboardSearch = lazy(() => import('./DashboardSearch'))
+const ThemeToggle = lazy(() => import('../common/ThemeToggle'))
 
 // Bootstrap keeps keyboard focus inside the mobile navigation while it is open.
 export default function DashboardFrame({ user, title, subtitle, onLogout, children }) {
@@ -38,6 +39,7 @@ export default function DashboardFrame({ user, title, subtitle, onLogout, childr
           <Cart3 size={20} aria-hidden="true" />{count > 0 && <span aria-hidden="true">{count}</span>}
         </Link>}
         <DashboardNotifications />
+        <Suspense fallback={<span className="lh-theme-toggle" aria-hidden="true" />}><ThemeToggle /></Suspense>
         <div className="lh-portal-profile">
           <span className="lh-avatar" aria-hidden="true">{getInitials(user.name)}</span>
           <div><strong>{user.name}</strong>

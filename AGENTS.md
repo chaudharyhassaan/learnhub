@@ -72,8 +72,8 @@ Colour tokens (CSS variables in src/styles/tokens.css):
  --lh-surface #FFFFFF cards, inputs
  --lh-line rgba(58,36,24,0.12) hairline borders (1px)
  --lh-success #2F6B3F --lh-danger #A63A2B
- Light theme only. Keep all colours in variables so dark mode could be added later by lifting
- surfaces, not inverting.
+ Light is the default. An optional dark coffee theme uses its own colour variables. Its
+ ink-wipe transition runs only when the theme switch is pressed and respects reduced motion.
 Typography (self-hosted with @fontsource):
  Poppins for headings: page title 36px/600, H1 24px/600, H2 22px/600, H3 20px/600, sub-head
  18px and 16px/600.
