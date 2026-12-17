@@ -1,9 +1,10 @@
 import { lazy } from 'react'
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import ProtectedRoute from './ProtectedRoute'
 import DashboardLayout from '../components/layout/DashboardLayout'
 import PublicLayout from '../components/layout/PublicLayout'
+import AuthCard from '../components/common/AuthCard'
 import Home from '../pages/public/Home'
 import Courses from '../pages/public/Courses'
 import Login from '../pages/public/Login'
@@ -39,6 +40,7 @@ const Certificates = lazy(() => import('../pages/student/Certificates'))
 const InstructorQuizzes = lazy(() => import('../pages/instructor/InstructorQuizzes'))
 const InstructorAssignments = lazy(() => import('../pages/instructor/InstructorAssignments'))
 const InstructorLibrary = lazy(() => import('../pages/instructor/InstructorLibrary'))
+const SiteInformation = lazy(() => import('../pages/public/SiteInformation'))
 
 function CourseDetailLayout() {
   const { user } = useAuth()
@@ -49,7 +51,7 @@ function CourseDetailLayout() {
 function GuestRoute() {
   const { user } = useAuth()
   const { pathname, state, search } = useLocation()
-  if (!user) return <Outlet />
+  if (!user) return <AuthCard />
   const next = state?.from || new URLSearchParams(search).get('next')
   if (pathname === '/login' && typeof next === 'string' && /^\/(dashboard|learn|courses)([/?#]|$)/.test(next)) {
     return <Navigate to={next} replace />
@@ -69,6 +71,7 @@ export default function AppRoutes() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/courses" element={<Courses />} />
+        <Route path="/information/:topic?" element={<SiteInformation />} />
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />

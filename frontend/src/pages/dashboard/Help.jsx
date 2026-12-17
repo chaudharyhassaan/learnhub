@@ -1,4 +1,5 @@
 import Accordion from 'react-bootstrap/Accordion'
+import { Link } from 'react-router-dom'
 import PageHeader from '../../components/common/PageHeader'
 import usePageTitle from '../../utils/usePageTitle'
 import './tools.css'
@@ -17,6 +18,7 @@ export default function Help() {
     <Accordion>{topics.map(([question, answer], index) => <Accordion.Item key={question} eventKey={String(index)}>
       <Accordion.Header>{question}</Accordion.Header><Accordion.Body>{answer}</Accordion.Body>
     </Accordion.Item>)}</Accordion>
+    <Link className="btn btn-text lh-fit-button" to="/information/privacy">Privacy and site information</Link>
     <section aria-labelledby="support-contact">
       <h2 id="support-contact">Contact support</h2>
       <div className="lh-v2-actions">

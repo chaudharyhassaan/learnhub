@@ -18,8 +18,15 @@
 @supports (appearance: base-select) and selector(::picker(select)) {
   .form-select:not([multiple]):not([size]), .form-select::picker(select) { appearance: base-select; }
   .form-select:not([multiple]):not([size]) { background-image: none; padding-inline-end: var(--lh-space-12); }
-  .form-select::picker-icon { color: var(--lh-walnut); transition: rotate var(--lh-motion-fast) ease-out; }
-  .form-select:open::picker-icon { rotate: 180deg; }
+  .form-select::picker-icon {
+    content: '';
+    flex: 0 0 var(--lh-space-8);
+    block-size: var(--lh-space-8);
+    margin-inline: auto var(--lh-space-4);
+    border-inline-end: 2px solid var(--lh-walnut);
+    border-block-end: 2px solid var(--lh-walnut);
+    transform: translateY(-2px) rotate(45deg);
+  }
   .form-select::picker(select) {
     margin-block: var(--lh-space-4);
     padding: var(--lh-space-4);
@@ -144,11 +151,25 @@
   .lh-inbox-surface.has-thread .lh-inbox-pane { border: 0; }
   .lh-thread-back { display: inline-flex; margin-bottom: var(--lh-space-8); }
 }
+.lh-order-summary {
+  max-width: 544px;
+  padding: var(--lh-space-16);
+  animation: lh-thread-enter var(--lh-motion-fast) ease-out;
+}
+.lh-order-summary h2 { display: flex; align-items: center; gap: var(--lh-space-8); }
+.lh-order-summary h2 svg { color: var(--lh-success); flex-shrink: 0; }
+.lh-order-summary p { margin: 0; }
+.lh-toast-status.lh-success { animation: lh-confirm-pulse var(--lh-motion-normal) ease-out; }
+@keyframes lh-confirm-pulse {
+  50% { scale: 1.16; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .lh-order-summary, .lh-toast-status.lh-success { animation: none; }
   .lh-nav-link, .lh-sidebar nav a, .lh-nav-group, .lh-sidebar nav a > svg, .lh-direction-link > :last-child,
   .lh-tracking-card .progress-bar, .lh-thread-content, .lh-overview-more[open] p { animation: none; transition: none; }
   .lh-sidebar nav a:hover > svg, .lh-direction-link:hover > :last-child { translate: none; }
   @supports (appearance: base-select) and selector(::picker(select)) {
-    .form-select::picker-icon, .form-select::picker(select) { transition: none; }
+    .form-select::picker(select) { transition: none; }
   }
 }

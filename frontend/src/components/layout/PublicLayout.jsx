@@ -38,7 +38,8 @@ export default function PublicLayout() {
     </main>
     <footer className="lh-footer"><div className="container-narrow">
       <BrandLogo />
-      <nav aria-label="Footer"><Link to="/courses">Courses</Link><Link to="/login">Log in</Link><Link to="/register">Sign up</Link></nav>
+      <nav aria-label="Footer"><Link to="/courses">Courses</Link><Link to="/login">Log in</Link>
+        <Link to="/register">Sign up</Link><Link to="/information/privacy">Privacy and site information</Link></nav>
       <small>© {copyrightYear} LearnHub. All rights reserved.</small>
     </div></footer>
   </div>

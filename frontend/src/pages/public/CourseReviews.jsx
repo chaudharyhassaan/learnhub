@@ -33,7 +33,8 @@ export default function CourseReviews({ course, canReview, refreshCourse }) {
       <FormField label="Rating" name="rating" as="select" defaultValue="5" error={action.fields.rating}>
         {[5, 4, 3, 2, 1].map(rating => <option key={rating} value={rating}>{rating} out of 5</option>)}
       </FormField>
-      <FormField label="Comment (optional)" name="comment" as="textarea" maxLength={500} error={action.fields.comment} />
+      <FormField label="Comment (optional)" name="comment" as="textarea" maxLength={500}
+        hint="Visitors can read this comment on the course page." error={action.fields.comment} />
       <ProgressButton type="submit" className="btn-primary" loading={action.busy}>Save review</ProgressButton>
     </form>}
   </section>

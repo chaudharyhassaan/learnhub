@@ -1,4 +1,6 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowRight, CheckCircle } from 'react-bootstrap-icons'
+import ProgressButton from '../../components/common/ProgressButton'
 import { useCart } from '../../context/CartContext'
 import PageHeader from '../../components/common/PageHeader'
 import ErrorState from '../../components/common/ErrorState'
@@ -36,7 +38,9 @@ export default function Cart() {
           action.run(() => removeCart(course._id), 'Removed from cart.', () => { if (chosen) setParams({}); cart.retry() })}>Remove</button>
       </li>)}</ul>
       <p><strong>Total {formatMoney(chosen?.price ?? cart.data.total)}</strong></p>
-      <div><p>Demo payment, no real money</p>
+      <div><p>Demo payment, no real money.{' '}
+        <Link to="/information/payments">How demo checkout works</Link>
+      </p>
         <FormField label="Demo payment option" as="select" hint="For demonstration only. No payment details are collected.">
           <option>Card</option>
           <option>Bank transfer</option>
@@ -63,11 +67,15 @@ export function CartSuccess() {
     {orders.loading && <LoadingState />}
     {orders.error && <ErrorState message={orders.error} onRetry={orders.retry} />}
     {orders.data && !order && <p>This order is unavailable.</p>}
-    {order && <>
-      <ul>{order.items.map(item => <li key={item.course}>{item.title} · {formatMoney(item.price)}</li>)}</ul>
-      <p><strong>Total {formatMoney(order.total)}</strong></p>
-    </>}
-    <Link className="btn btn-primary lh-fit-button" to="/dashboard/student/courses">My Courses</Link>
+    {order && <section className="card lh-order-summary" aria-labelledby="order-summary">
+      <h2 id="order-summary"><CheckCircle aria-hidden="true" /> Courses added</h2>
+      <ul className="list-unstyled lh-dashboard-list">{order.items.map(item => <li key={item.course}>
+        <span>{item.title}</span><span>{formatMoney(item.price)}</span>
+      </li>)}</ul>
+      <p><strong>Demo total {formatMoney(order.total)}</strong></p>
+    </section>}
+    <Link className="btn btn-primary lh-fit-button" to="/dashboard/student/courses">
+      My Courses <ArrowRight aria-hidden="true" />
+    </Link>
   </div>
 }
-import ProgressButton from '../../components/common/ProgressButton'

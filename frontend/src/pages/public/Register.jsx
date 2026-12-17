@@ -1,9 +1,9 @@
 import usePageTitle from '../../utils/usePageTitle'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import AuthCard from '../../components/common/AuthCard'
 import FormField from '../../components/common/FormField'
 import PasswordField from '../../components/common/PasswordField'
+import ProgressButton from '../../components/common/ProgressButton'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import getErrorMessage from '../../utils/getErrorMessage'
@@ -68,27 +68,27 @@ export default function Register() {
   }
 
   return (
-    <AuthCard register>
-      <form noValidate ref={formRef} onSubmit={submit}>
-        <FormField label="Name" name="name" autoComplete="name" required disabled={sending}
-          error={errors.name} onBlur={validateOnBlur} />
-        <FormField label="Email" name="email" type="email" autoComplete="email" required
-          disabled={sending} error={errors.email} onBlur={validateOnBlur} onChange={clearDuplicateEmail} />
-        <PasswordField name="password" autoComplete="new-password" required
-          hint={errors.password ? undefined : 'At least 8 characters with a letter and a number'} disabled={sending}
-          error={errors.password} onBlur={validateOnBlur} />
-        <fieldset className="lh-auth-roles" disabled={sending} aria-describedby={errors.role ? 'role-error' : undefined}>
-          <legend>I want to</legend>
-          <label><input type="radio" name="role" value="student" defaultChecked />Learn (student)</label>
-          <label><input type="radio" name="role" value="instructor" />Teach (instructor)</label>
-          {errors.role && <p className="lh-error" id="role-error" role="alert">{errors.role}</p>}
-        </fieldset>
-        {message && <p className="lh-error lh-auth-message" role="alert" tabIndex={-1}>{message}</p>}
-        <ProgressButton className="btn-primary lh-auth-submit" type="submit" loading={sending} loadingLabel="Creating account...">
-          Create account
-        </ProgressButton>
-      </form>
-    </AuthCard>
+    <form noValidate ref={formRef} onSubmit={submit}>
+      <FormField label="Name" name="name" autoComplete="name" required disabled={sending}
+        error={errors.name} onBlur={validateOnBlur} />
+      <FormField label="Email" name="email" type="email" autoComplete="email" required
+        disabled={sending} error={errors.email} onBlur={validateOnBlur} onChange={clearDuplicateEmail} />
+      <PasswordField name="password" autoComplete="new-password" required
+        hint={errors.password ? undefined : 'At least 8 characters with a letter and a number'} disabled={sending}
+        error={errors.password} onBlur={validateOnBlur} />
+      <fieldset className="lh-auth-roles" disabled={sending} aria-describedby={errors.role ? 'role-error' : undefined}>
+        <legend>I want to</legend>
+        <label><input type="radio" name="role" value="student" defaultChecked />Learn (student)</label>
+        <label><input type="radio" name="role" value="instructor" />Teach (instructor)</label>
+        {errors.role && <p className="lh-error" id="role-error" role="alert">{errors.role}</p>}
+      </fieldset>
+      <p className="lh-auth-message">See how LearnHub uses your account details in the{' '}
+        <Link to="/information/privacy">privacy information</Link>.
+      </p>
+      {message && <p className="lh-error lh-auth-message" role="alert" tabIndex={-1}>{message}</p>}
+      <ProgressButton className="btn-primary lh-auth-submit" type="submit" loading={sending} loadingLabel="Creating account...">
+        Create account
+      </ProgressButton>
+    </form>
   )
 }
-import ProgressButton from '../../components/common/ProgressButton'
