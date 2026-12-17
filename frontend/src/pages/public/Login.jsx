@@ -56,10 +56,11 @@ export default function Login() {
         <PasswordField name="password" autoComplete="current-password" required
           disabled={sending} error={errors.password} />
         {message && <p className="lh-error lh-auth-message" role="alert" tabIndex={-1}>{message}</p>}
-        <button className="btn btn-primary lh-auth-submit" type="submit" disabled={sending} aria-busy={sending}>
-          {sending ? 'Logging in...' : 'Log in'}
-        </button>
+        <ProgressButton className="btn-primary lh-auth-submit" type="submit" loading={sending} loadingLabel="Logging in...">
+          Log in
+        </ProgressButton>
       </form>
     </AuthCard>
   )
 }
+import ProgressButton from '../../components/common/ProgressButton'

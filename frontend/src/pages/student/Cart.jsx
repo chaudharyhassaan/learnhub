@@ -42,13 +42,13 @@ export default function Cart() {
           <option>Bank transfer</option>
           <option>Mobile wallet</option>
         </FormField>
-        <button className="btn btn-primary" type="button" disabled={action.busy}
+        <ProgressButton className="btn-primary" type="button" loading={action.busy} loadingLabel="Processing..."
           onClick={() => action.run(() => checkout(chosen ? [chosen._id] : undefined), 'Checkout complete.', data => {
             cart.retry()
             navigate(data.order ? '/dashboard/student/cart/success/' + data.order._id : '/dashboard/student/courses')
           })}>
-          {action.busy ? 'Processing...' : 'Complete purchase'}
-        </button></div>
+          Complete purchase
+        </ProgressButton></div>
     </>}
   </div>
 }
@@ -70,3 +70,4 @@ export function CartSuccess() {
     <Link className="btn btn-primary lh-fit-button" to="/dashboard/student/courses">My Courses</Link>
   </div>
 }
+import ProgressButton from '../../components/common/ProgressButton'

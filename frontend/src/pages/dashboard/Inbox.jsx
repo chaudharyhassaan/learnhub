@@ -39,9 +39,8 @@ function Thread({ contactId, refresh }) {
     }}>
       <FormField label="Message" as="textarea" value={body} required maxLength={1000}
         onChange={event => setBody(event.target.value)} error={action.fields.body} />
-      <button className="btn btn-primary" type="submit" disabled={action.busy || !body.trim()}>
-        {action.busy ? 'Sending...' : 'Send message'}
-      </button>
+      <ProgressButton className="btn-primary" type="submit" loading={action.busy} disabled={!body.trim()}
+        loadingLabel="Sending...">Send message</ProgressButton>
     </form>
   </section>
 }
@@ -80,3 +79,4 @@ export default function Inbox() {
     </div>
   </div>
 }
+import ProgressButton from '../../components/common/ProgressButton'

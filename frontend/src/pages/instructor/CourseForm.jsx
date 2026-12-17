@@ -2,6 +2,8 @@ import { useState } from 'react'
 import ErrorState from '../../components/common/ErrorState'
 import FormField from '../../components/common/FormField'
 import LoadingState from '../../components/common/LoadingState'
+import ToggleSwitch from '../../components/common/ToggleSwitch'
+import RangeField from '../../components/common/RangeField'
 import { getCategories } from '../../services/courseService'
 import useHomeData from '../public/useHomeData'
 
@@ -34,7 +36,7 @@ export default function CourseForm({ course, save, busy, errors }) {
       <FormField label="Level" name="level" as="select" defaultValue={course?.level || 'Basic'} error={errors.level}>
         {['Basic', 'Intermediate', 'Advanced'].map(level => <option key={level}>{level}</option>)}
       </FormField>
-      <FormField label="Duration in hours" name="durationHours" type="number" step="any" min={0} required
+      <RangeField label="Duration in hours" name="durationHours" unit="hours" allowBeyondMax required
         defaultValue={course?.durationHours ?? 0} error={errors.durationHours} />
       <FormField label="Price (PKR)" name="price" type="number" min={0} step={1} required
         defaultValue={course?.price ?? 0} error={errors.price} />
@@ -48,8 +50,8 @@ export default function CourseForm({ course, save, busy, errors }) {
       hint="Use an HTTPS image link." error={errors.thumbnail} />
     <FormField label="Description" name="description" as="textarea" rows={6} required minLength={10} maxLength={2000}
       defaultValue={course?.description} error={errors.description} />
-    <label className="lh-v2-check"><input type="checkbox" name="hasCertificate" defaultChecked={course?.hasCertificate !== false} />
-      Include a certificate of completion</label>
+    <ToggleSwitch name="hasCertificate" defaultChecked={course?.hasCertificate !== false}
+      disabled={busy} label="Include a certificate of completion" />
     <fieldset><legend>Learning outcomes</legend>
       {outcomes.map((value, index) => <FormField key={index} label={'Outcome ' + (index + 1)} value={value}
         maxLength={120} error={errors['learningOutcomes.' + index]}

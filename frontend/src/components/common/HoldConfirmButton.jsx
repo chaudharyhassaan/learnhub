@@ -63,6 +63,7 @@ export default function HoldConfirmButton({ onConfirm, loading, disabled = false
         start()
       }}
       onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel} onBlur={cancel}
+      onContextMenu={event => event.preventDefault()}
       onKeyDown={event => {
         if (event.key !== ' ' && event.key !== 'Enter') return
         event.preventDefault()

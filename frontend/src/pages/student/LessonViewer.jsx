@@ -7,6 +7,7 @@ import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
 import PageHeader from '../../components/common/PageHeader'
 import ProgressBar from '../../components/common/ProgressBar'
+import ProgressButton from '../../components/common/ProgressButton'
 import { getMyCourse, updateLessonProgress } from '../../services/enrollmentService'
 import { sendHeartbeat } from '../../services/dashboardService'
 import getErrorMessage from '../../utils/getErrorMessage'
@@ -115,10 +116,10 @@ function CourseLessons({ courseId, initial }) {
           <h2>{lesson.title}</h2>
           <LessonContent key={lesson._id} lesson={lesson} />
           {error && <p className="lh-error" role="alert">{error}</p>}
-          <button type="button" className={`btn btn-${lesson.completed ? 'outline-primary' : 'primary'}`}
-            disabled={saving} aria-busy={saving} onClick={toggleCompletion}>
-            {saving ? 'Saving...' : lesson.completed ? 'Completed, undo' : 'Mark as complete'}
-          </button>
+          <ProgressButton type="button" className={`btn-${lesson.completed ? 'outline-primary' : 'primary'}`}
+            loading={saving} onClick={toggleCompletion}>
+            {lesson.completed ? 'Completed, undo' : 'Mark as complete'}
+          </ProgressButton>
         </section>}
       </div>
     </div>

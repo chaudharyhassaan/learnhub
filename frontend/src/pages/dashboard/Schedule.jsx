@@ -36,8 +36,8 @@ function EventEditor({ event, courses, groups, close, saved }) {
     {confirm ? <>
       <Modal.Body>Delete this event from the schedule?</Modal.Body>
       <Modal.Footer><button className="btn btn-outline-primary" disabled={action.busy} onClick={() => setConfirm(false)}>Back</button>
-        <button className="btn btn-danger" disabled={action.busy}
-          onClick={() => action.run(() => deleteEvent(event._id), 'Event deleted.', saved)}>Confirm deletion</button></Modal.Footer>
+        <HoldConfirmButton loading={action.busy}
+          onConfirm={() => action.run(() => deleteEvent(event._id), 'Event deleted.', saved)} /></Modal.Footer>
     </> : <form onSubmit={e => { e.preventDefault(); submit(e.currentTarget) }}>
       <Modal.Body>
         <FormField label="Title" name="title" defaultValue={event.title} required minLength={2} maxLength={120} error={action.fields.title} />
@@ -60,7 +60,7 @@ function EventEditor({ event, courses, groups, close, saved }) {
       <Modal.Footer>
         {event._id && <button type="button" className="btn btn-text lh-delete-course" disabled={action.busy} onClick={() => setConfirm(true)}>Delete event</button>}
         <button type="button" className="btn btn-outline-primary" disabled={action.busy} onClick={close}>Cancel</button>
-        <button className="btn btn-primary" disabled={action.busy} type="submit">Save event</button>
+        <ProgressButton className="btn-primary" loading={action.busy} type="submit">Save event</ProgressButton>
       </Modal.Footer>
     </form>}
   </Modal>
@@ -95,3 +95,5 @@ export default function Schedule() {
     {user.role === 'student' ? <Calendar /> : <EditableSchedule />}
   </div>
 }
+import HoldConfirmButton from '../../components/common/HoldConfirmButton'
+import ProgressButton from '../../components/common/ProgressButton'

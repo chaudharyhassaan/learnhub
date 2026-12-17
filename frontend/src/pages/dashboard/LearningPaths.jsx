@@ -63,7 +63,7 @@ function PathEditor({ path, close, refresh }) {
       <button type="button" className="btn btn-outline-primary" disabled={selected.length >= 8 || selected.length >= courseList.data.courses.length}
         onClick={() => setSelected(current => [...current, ''])}>Add course</button>
       <button type="button" className="btn btn-outline-primary" onClick={close}>Cancel</button>
-      <button type="submit" className="btn btn-primary" disabled={!unique || action.busy}>Save path</button>
+      <ProgressButton type="submit" className="btn-primary" disabled={!unique} loading={action.busy}>Save path</ProgressButton>
     </div>
   </form>
 }
@@ -105,3 +105,4 @@ export default function LearningPaths({ embedded = false }) {
       onConfirm={() => action.run(() => deleteLearningPath(selected._id), 'Learning path deleted.', refresh)} />
   </div>
 }
+import ProgressButton from '../../components/common/ProgressButton'

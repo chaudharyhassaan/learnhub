@@ -4,6 +4,7 @@ import { ArrowLeft } from 'react-bootstrap-icons'
 import ErrorState from '../../components/common/ErrorState'
 import FormField from '../../components/common/FormField'
 import LoadingState from '../../components/common/LoadingState'
+import ProgressButton from '../../components/common/ProgressButton'
 import SectionList from '../../components/common/SectionList'
 import { createCourse, updateCourse } from '../../services/courseService'
 import { createSection, getContent, reorderSections, setCourseStatus } from '../../services/courseV2Service'
@@ -73,9 +74,8 @@ export default function CourseEditor({ initial }) {
           <option value="draft">Draft</option>
           <option value="published" disabled={!canPublish && course?.status !== 'published'}>Published</option>
         </FormField>
-        <button className="btn btn-primary" type="submit" form={section ? 'v2-section-form' : 'v2-course-form'} disabled={action.busy || (selected && !section)}>
-          {action.busy ? 'Saving...' : 'Save'}
-        </button>
+        <ProgressButton className="btn-primary" type="submit" form={section ? 'v2-section-form' : 'v2-course-form'}
+          loading={action.busy} disabled={Boolean(selected && !section)}>Save</ProgressButton>
       </div>
     </header>
     {action.error?.message && <p role="alert" className="lh-error">{action.error.message}</p>}

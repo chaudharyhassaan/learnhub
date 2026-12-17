@@ -2,6 +2,7 @@ import { Link, NavLink, useParams } from 'react-router-dom'
 import PageHeader from '../../components/common/PageHeader'
 import LoadingState from '../../components/common/LoadingState'
 import ErrorState from '../../components/common/ErrorState'
+import SlidingTabs from '../../components/common/SlidingTabs'
 import { getStudentTracking } from '../../services/learningV2Service'
 import { formatDateTime } from '../../utils/locale'
 import usePageTitle from '../../utils/usePageTitle'
@@ -32,11 +33,11 @@ export default function StudentTracking({ initialTab }) {
   usePageTitle('Track Progress')
   return <div className="lh-tool-page">
     <PageHeader title="Track Progress" description="See how far you have come in your courses." />
-    <nav className="lh-tool-tabs" aria-label="Progress views">
+    <SlidingTabs label="Progress views">
       <NavLink end className={'btn btn-text' + (!path ? ' active' : '')} to="/dashboard/student/tracking">Courses</NavLink>
       <NavLink end className={'btn btn-text' + (path ? ' active' : '')} to="/dashboard/student/tracking/learning-path">Learning Path</NavLink>
       <Link className="btn btn-text" to="/dashboard/student/certificates">Certificates</Link>
-    </nav>
+    </SlidingTabs>
     {path ? <LearningPaths embedded /> : <Courses />}
   </div>
 }

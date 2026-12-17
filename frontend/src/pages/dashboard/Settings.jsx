@@ -24,7 +24,7 @@ export default function Settings() {
       <h2>Profile</h2>
       <FormField label="Name" name="name" defaultValue={user.name} required minLength={2} maxLength={60} error={profile.fields.name} />
       <FormField label="Headline" name="headline" defaultValue={user.headline} maxLength={80} error={profile.fields.headline} />
-      <button className="btn btn-primary" type="submit" disabled={profile.busy}>Save profile</button>
+      <ProgressButton className="btn-primary" type="submit" loading={profile.busy}>Save profile</ProgressButton>
     </form>
     <form className="lh-tool-form" onSubmit={event => {
       event.preventDefault()
@@ -36,7 +36,8 @@ export default function Settings() {
       <PasswordField label="Current password" name="currentPassword" autoComplete="current-password" required error={password.fields.currentPassword} />
       <PasswordField label="New password" name="newPassword" autoComplete="new-password" required minLength={8}
         hint="Use at least 8 characters with a letter and a number." error={password.fields.newPassword} />
-      <button className="btn btn-primary" type="submit" disabled={password.busy}>Change password</button>
+      <ProgressButton className="btn-primary" type="submit" loading={password.busy}>Change password</ProgressButton>
     </form>
   </div>
 }
+import ProgressButton from '../../components/common/ProgressButton'

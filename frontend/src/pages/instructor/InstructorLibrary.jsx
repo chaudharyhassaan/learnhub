@@ -6,7 +6,7 @@ import FormField from '../../components/common/FormField'
 import LoadingState from '../../components/common/LoadingState'
 import PageHeader from '../../components/common/PageHeader'
 import PrivateFileLink from '../../components/common/PrivateFileLink'
-import ProgressBar from '../../components/common/ProgressBar'
+import ProgressButton from '../../components/common/ProgressButton'
 import { getLibraryFiles } from '../../services/courseV2Service'
 import { createLibraryFolder, deleteLibraryFile, deleteLibraryFolder, getLibraryAccess, getLibraryFolders,
   updateLibraryFile, updateLibraryFolder, uploadLibraryFile } from '../../services/instructorV2Service'
@@ -57,13 +57,13 @@ function FolderForm({ editing, folders, selected, close, saved }) {
     </FormField>
     {action.error?.message && <p className="lh-error" role="alert">{action.error.message}</p>}
     <div className="lh-v2-actions"><button className="btn btn-text" type="button" onClick={close}>Cancel</button>
-      <button className="btn btn-primary" type="submit" disabled={action.busy}>Save folder</button></div>
+      <ProgressButton className="btn-primary" type="submit" loading={action.busy}>Save folder</ProgressButton></div>
   </form>
 }
 
 function Upload({ selected, saved }) {
   const action = useDashboardAction()
-  const [progress, setProgress] = useState(0)
+  const [progress, setProgress] = useState(null)
   const [invalid, setInvalid] = useState('')
   return <form className="lh-v2-section" onSubmit={event => {
     event.preventDefault()
@@ -72,7 +72,7 @@ function Upload({ selected, saved }) {
     if (fields.get('file')?.size > 50 * 1024 * 1024) { setInvalid('Choose a file no larger than 50 MB.'); return }
     setInvalid('')
     if (selected) fields.set('folderId', selected)
-    setProgress(0)
+    setProgress(null)
     action.run(() => uploadLibraryFile(fields, event => {
       if (event.total) setProgress(100 * event.loaded / event.total)
     }), 'File uploaded.', () => { form.reset(); saved() })
@@ -80,8 +80,8 @@ function Upload({ selected, saved }) {
     <FormField label="File" name="file" type="file" accept=".pdf,.mp4,.png,.jpg,.jpeg" required
       disabled={action.busy} hint="PDF, MP4, PNG, or JPEG up to 50 MB." error={invalid || action.fields.file} />
     {action.error?.message && <p className="lh-error" role="alert">{action.error.message}</p>}
-    {action.busy && <ProgressBar value={progress} label="Uploading library file" />}
-    <button className="btn btn-primary lh-fit-button" type="submit" disabled={action.busy}>{action.busy ? 'Uploading...' : 'Upload file'}</button>
+    <ProgressButton className="btn-primary lh-fit-button" type="submit" loading={action.busy}
+      progress={progress} loadingLabel="Uploading...">Upload file</ProgressButton>
   </form>
 }
 
@@ -100,7 +100,7 @@ function FileForm({ file, folders, close, saved }) {
     </FormField>
     {action.error?.message && <p className="lh-error" role="alert">{action.error.message}</p>}
     <div className="lh-v2-actions"><button type="button" className="btn btn-text" onClick={close}>Cancel</button>
-      <button type="submit" className="btn btn-primary" disabled={action.busy}>Save file</button></div>
+      <ProgressButton type="submit" className="btn-primary" loading={action.busy}>Save file</ProgressButton></div>
   </form>
 }
 

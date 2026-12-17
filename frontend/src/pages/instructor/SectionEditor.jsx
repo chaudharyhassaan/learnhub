@@ -3,6 +3,9 @@ import ConfirmModal from '../../components/common/ConfirmModal'
 import ErrorState from '../../components/common/ErrorState'
 import FormField from '../../components/common/FormField'
 import LoadingState from '../../components/common/LoadingState'
+import ToggleSwitch from '../../components/common/ToggleSwitch'
+import RangeField from '../../components/common/RangeField'
+import ProgressButton from '../../components/common/ProgressButton'
 import { createLesson, deleteLesson } from '../../services/lessonService'
 import { deleteSection, getLibraryFiles, reorderLessons, updateLesson, updateSection } from '../../services/courseV2Service'
 import useDashboardAction from '../dashboard/useDashboardAction'
@@ -31,7 +34,7 @@ function LibraryPicker({ course, section, onChange }) {
       <option value="">Choose a file</option>
       {owned.map(file => <option key={file._id} value={file._id}>{file.originalName}</option>)}
     </FormField>
-    <button className="btn btn-outline-primary" type="submit" disabled={!selected || action.busy}>Attach file</button>
+    <ProgressButton className="btn-outline-primary" type="submit" disabled={!selected} loading={action.busy}>Attach file</ProgressButton>
   </form>
 }
 
@@ -49,8 +52,9 @@ export function LessonRows({ lessons, sections, sectionId, onChange }) {
     <ul className="lh-dashboard-list">{lessons.map((lesson, index) => <li className="lh-v2-lesson-row" key={lesson._id}>
       <div><strong>{lesson.title}</strong><p>{lesson.type} · {lesson.durationMinutes || 0} min</p></div>
       <div className="lh-v2-actions">
-        <button className="btn btn-outline-primary" type="button" disabled={action.busy} aria-pressed={lesson.isPreview}
-          onClick={() => action.run(() => updateLesson(lesson._id, { isPreview: !lesson.isPreview }), 'Preview updated.', onChange)}>Preview</button>
+        <ToggleSwitch disabled={action.busy} checked={Boolean(lesson.isPreview)}
+          label={'Preview: ' + lesson.title}
+          onChange={() => action.run(() => updateLesson(lesson._id, { isPreview: !lesson.isPreview }), 'Preview updated.', onChange)} />
         <details><summary>Edit lesson</summary>
           <form className="lh-v2-section" onSubmit={event => {
             event.preventDefault()
@@ -59,11 +63,11 @@ export function LessonRows({ lessons, sections, sectionId, onChange }) {
               sectionId: values.sectionId || null }), 'Lesson updated.', onChange)
           }}>
             <FormField label="Title" name="title" required minLength={2} maxLength={120} defaultValue={lesson.title} />
-            <FormField label="Duration (minutes)" type="number" name="durationMinutes" required min={0} max={600} defaultValue={lesson.durationMinutes || 0} />
+            <RangeField label="Duration (minutes)" name="durationMinutes" required min={0} max={600} step={1} unit="min" defaultValue={lesson.durationMinutes || 0} />
             <FormField label="Section" as="select" name="sectionId" defaultValue={sectionId || ''}>
               <option value="">Unsectioned</option>{sections.map(item => <option value={item._id} key={item._id}>{item.title}</option>)}
             </FormField>
-            <button className="btn btn-outline-primary" disabled={action.busy}>Save lesson</button>
+            <ProgressButton className="btn-outline-primary" type="submit" loading={action.busy}>Save lesson</ProgressButton>
           </form>
         </details>
         {sectionId && <>

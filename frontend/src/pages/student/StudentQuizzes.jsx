@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import LoadingState from '../../components/common/LoadingState'
+import ProgressButton from '../../components/common/ProgressButton'
 import ErrorState from '../../components/common/ErrorState'
 import { getMyQuizzes, submitQuiz } from '../../services/learningV2Service'
 import { formatDateTime } from '../../utils/locale'
@@ -41,9 +42,8 @@ function QuizRunner({ quiz, close }) {
       <div className="lh-v2-actions">
         <button type="button" className="btn btn-outline-primary" onClick={close}>Exit quiz</button>
         <button type="button" className="btn btn-text" onClick={() => setIndex(index - 1)} disabled={index === 0 || action.busy}>Previous</button>
-        <button type="submit" className="btn btn-primary" disabled={answers[index] === undefined || action.busy}>
-          {action.busy ? 'Submitting...' : last ? 'Submit quiz' : 'Next question'}
-        </button>
+        <ProgressButton type="submit" className="btn-primary" disabled={answers[index] === undefined}
+          loading={action.busy} loadingLabel="Submitting...">{last ? 'Submit quiz' : 'Next question'}</ProgressButton>
       </div>
     </form>
   </section>

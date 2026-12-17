@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PageHeader from '../../components/common/PageHeader'
 import FormField from '../../components/common/FormField'
-import ProgressBar from '../../components/common/ProgressBar'
+import ProgressButton from '../../components/common/ProgressButton'
+import SlidingTabs from '../../components/common/SlidingTabs'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
 import PrivateFileLink from '../../components/common/PrivateFileLink'
@@ -27,7 +28,7 @@ function SubmissionForm({ assignment, onSave }) {
     setInvalid('')
     if (!file?.name) fields.delete('file')
     fields.set('text', text)
-    setProgress(file?.name ? 0 : null)
+    setProgress(null)
     action.run(() => submitAssignment(assignment._id, fields, event => {
       if (event.total) setProgress(100 * event.loaded / event.total)
     }), 'Assignment submitted.', onSave)
@@ -36,11 +37,11 @@ function SubmissionForm({ assignment, onSave }) {
     <FormField label="Attachment (optional)" name="file" type="file" accept=".pdf,.mp4,.png,.jpg,.jpeg"
       hint={assignment.submission?.hasFile ? 'Attach a file again to keep an attachment when resubmitting.' : 'PDF, MP4, PNG, or JPEG up to 50 MB.'}
       error={invalid || action.fields.file} />
-    {action.busy && progress !== null && <ProgressBar value={progress} label="Uploading assignment" />}
     {action.error?.message && <p className="lh-error" role="alert">{action.error.message}</p>}
-    <button type="submit" className="btn btn-primary lh-fit-button" disabled={action.busy}>
-      {action.busy ? 'Submitting...' : assignment.submission ? 'Resubmit assignment' : 'Submit assignment'}
-    </button>
+    <ProgressButton type="submit" className="btn-primary lh-fit-button" loading={action.busy}
+      progress={progress} loadingLabel="Submitting...">
+      {assignment.submission ? 'Resubmit assignment' : 'Submit assignment'}
+    </ProgressButton>
   </form>
 }
 
@@ -69,10 +70,10 @@ export default function StudentAssignments() {
   const quizTab = params.get('tab') === 'quizzes'
   return <div className="lh-tool-page">
     <PageHeader title="Assignments" description="Submit course work and take quizzes." />
-    <nav className="lh-v2-actions" aria-label="Coursework view">
+    <SlidingTabs label="Coursework view">
       <button type="button" className="btn btn-outline-primary" aria-pressed={!quizTab} onClick={() => setParams({})}>Assignments</button>
       <button type="button" className="btn btn-outline-primary" aria-pressed={quizTab} onClick={() => setParams({ tab: 'quizzes' })}>Quizzes</button>
-    </nav>
+    </SlidingTabs>
     {quizTab ? <StudentQuizzes /> : <Assignments />}
   </div>
 }

@@ -34,7 +34,8 @@ export default function CourseReviews({ course, canReview, refreshCourse }) {
         {[5, 4, 3, 2, 1].map(rating => <option key={rating} value={rating}>{rating} out of 5</option>)}
       </FormField>
       <FormField label="Comment (optional)" name="comment" as="textarea" maxLength={500} error={action.fields.comment} />
-      <button type="submit" className="btn btn-primary" disabled={action.busy}>Save review</button>
+      <ProgressButton type="submit" className="btn-primary" loading={action.busy}>Save review</ProgressButton>
     </form>}
   </section>
 }
+import ProgressButton from '../../components/common/ProgressButton'

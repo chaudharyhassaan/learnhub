@@ -29,7 +29,7 @@ function AssignmentEditor({ assignment, courseId, saved, close }) {
       defaultValue={assignment?.maxScore ?? 100} error={action.fields.maxScore} />
     {action.error?.message && <p role="alert" className="lh-error">{action.error.message}</p>}
     <div className="lh-v2-actions"><button className="btn btn-text" type="button" onClick={close} disabled={action.busy}>Cancel</button>
-      <button className="btn btn-primary" type="submit" disabled={action.busy}>Save assignment</button></div>
+      <ProgressButton className="btn-primary" type="submit" loading={action.busy}>Save assignment</ProgressButton></div>
   </form>
 }
 
@@ -43,7 +43,7 @@ function GradeForm({ submission, maximum, saved }) {
     <FormField label={'Score out of ' + maximum} name="score" type="number" min={0} max={maximum} step="any"
       required defaultValue={submission.score} error={action.fields.score} />
     <FormField label="Feedback" name="feedback" as="textarea" maxLength={500} defaultValue={submission.feedback} error={action.fields.feedback} />
-    <button className="btn btn-outline-primary lh-fit-button" disabled={action.busy} type="submit">Save grade</button>
+    <ProgressButton className="btn-outline-primary lh-fit-button" loading={action.busy} type="submit">Save grade</ProgressButton>
   </form>
 }
 
@@ -106,3 +106,4 @@ export default function InstructorAssignments() {
     {course => <Assignments course={course} key={course._id} />}
   </CourseWorkPage>
 }
+import ProgressButton from '../../components/common/ProgressButton'
