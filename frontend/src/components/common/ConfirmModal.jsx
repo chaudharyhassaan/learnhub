@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import Modal from 'react-bootstrap/Modal'
+import HoldConfirmButton from './HoldConfirmButton'
 
 // Lock dismissal while the caller's operation is pending to avoid duplicate changes.
 export default function ConfirmModal({ show, title, message, onCancel, onConfirm, loading = false }) {
@@ -10,9 +11,7 @@ export default function ConfirmModal({ show, title, message, onCancel, onConfirm
     <Modal.Body id={id + '-message'}>{message}</Modal.Body>
     <Modal.Footer>
       <button type="button" autoFocus disabled={loading} className="btn btn-outline-primary" onClick={onCancel}>Cancel</button>
-      <button type="button" disabled={loading} aria-busy={loading} className="btn btn-danger" onClick={onConfirm}>
-        {loading ? 'Confirming…' : 'Confirm'}
-      </button>
+      <HoldConfirmButton key={String(show)} disabled={!show} loading={loading} onConfirm={onConfirm} />
     </Modal.Footer>
   </Modal>
 }

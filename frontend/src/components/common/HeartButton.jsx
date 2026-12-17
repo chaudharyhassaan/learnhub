@@ -25,6 +25,6 @@ export default function HeartButton({ course, onChange }) {
         setWished(!active)
         onChange?.()
       })}>
-    <Icon aria-hidden="true" />
+    <span key={String(active)} className={'lh-heart-shape' + (active ? ' is-active' : '')}><Icon aria-hidden="true" /></span>
   </button>
 }

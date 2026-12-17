@@ -1,0 +1,85 @@
+/* Motion is limited to user actions and loading completion, never scroll position. */
+:root {
+  --lh-motion-fast: 160ms;
+  --lh-motion-normal: 240ms;
+  --lh-motion-spring: cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.btn, .form-control, .form-select { transition: background-color var(--lh-motion-fast), border-color var(--lh-motion-fast), color var(--lh-motion-fast), box-shadow var(--lh-motion-fast); }
+.btn:active:not(:disabled) { scale: 0.98; }
+.lh-magnetic { translate: var(--lh-magnet-x, 0) var(--lh-magnet-y, 0); transition: translate var(--lh-motion-fast) ease-out, background-color var(--lh-motion-fast); }
+
+/* The checkbox remains in the form and its label supplies the full 44px hit target. */
+.lh-switch { display: inline-flex; align-items: center; gap: var(--lh-space-8); min-height: var(--lh-target); position: relative; cursor: pointer; }
+.lh-switch-input { position: absolute; width: 48px; height: var(--lh-target); margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
+.lh-switch-track { display: inline-block; flex: 0 0 48px; width: 48px; height: 28px; border-radius: 16px; background: var(--lh-sand); border: 1px solid var(--lh-walnut); position: relative; transition: background-color var(--lh-motion-normal); }
+.lh-switch-track::after { content: ''; position: absolute; inset: 3px auto auto 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--lh-surface); box-shadow: var(--lh-shadow); transition: translate var(--lh-motion-normal) var(--lh-motion-spring), scale var(--lh-motion-fast); }
+.lh-switch-input:checked + .lh-switch-track { background: var(--lh-espresso); }
+.lh-switch-input:checked + .lh-switch-track::after { translate: 20px 0; }
+.lh-switch-input:active + .lh-switch-track::after { scale: 1.2 0.8; }
+.lh-switch-input:focus-visible + .lh-switch-track { outline: var(--lh-ring); outline-offset: 2px; }
+.lh-switch:has(:disabled) { cursor: default; color: var(--lh-stone); }
+.lh-switch-input:disabled { cursor: default; }
+.lh-switch-input:disabled + .lh-switch-track { background: var(--lh-sand-tint); border-color: var(--lh-line); }
+
+.lh-hold-control { display: grid; justify-items: end; gap: var(--lh-space-8); max-width: 40ch; }
+.lh-hold-control small { font-size: var(--lh-caption); text-align: right; }
+.lh-hold-button { isolation: isolate; position: relative; overflow: hidden; min-width: 176px; touch-action: none; user-select: none; }
+.lh-hold-fill { position: absolute; inset: 0; background: var(--lh-danger-hover); z-index: -1; transform: scaleX(var(--lh-hold, 0)); transform-origin: left; }
+.lh-hold-button[aria-busy="true"]::before { display: none; }
+
+.lh-sliding-tabs { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: var(--lh-space-4); width: fit-content; max-width: 100%; padding: var(--lh-space-4); border: var(--lh-border); border-radius: var(--lh-image-radius); }
+.lh-tab-indicator { position: absolute; inset: 0 auto auto 0; pointer-events: none; z-index: -1; border-radius: var(--lh-radius); background: var(--lh-sand-tint); transition: translate var(--lh-motion-normal) var(--lh-motion-spring), width var(--lh-motion-normal), height var(--lh-motion-normal); }
+.lh-sliding-tabs > .btn { margin: 0; border-color: transparent; background: transparent; }
+.lh-sliding-tabs > .btn[aria-pressed="true"], .lh-sliding-tabs > .btn.active { background: transparent; color: var(--lh-espresso); font-weight: var(--lh-semibold); }
+.lh-sliding-tabs > .btn:hover { background: var(--lh-sand); color: var(--lh-espresso); }
+
+.lh-skeleton .placeholder { position: relative; overflow: hidden; }
+.lh-skeleton .placeholder::after { content: ''; position: absolute; inset: 0; background: var(--lh-sand-tint); animation: lh-skeleton-sweep 1.4s ease-in-out infinite; }
+@keyframes lh-skeleton-sweep { from { translate: -100% 0; } to { translate: 100% 0; } }
+
+.lh-progress-button { position: relative; overflow: hidden; min-width: 144px; transition: background-color var(--lh-motion-normal), border-color var(--lh-motion-normal), border-radius var(--lh-motion-normal); }
+.lh-progress-button[data-loading="true"] { background: transparent; border-color: transparent; color: var(--lh-stone); cursor: progress; }
+.lh-progress-button[aria-busy="true"]::before { display: none; }
+.lh-progress-button-label { transition: translate var(--lh-motion-normal); }
+.lh-progress-button[data-loading="true"] .lh-progress-button-label { translate: 0 8px; font-size: var(--lh-caption); }
+.lh-button-progress-track { position: absolute; inset: 4px 8px auto; height: var(--lh-space-8); border-radius: var(--lh-radius); background: var(--lh-sand); overflow: hidden; scale: 0 1; transition: scale var(--lh-motion-normal); }
+.lh-progress-button[data-loading="true"] .lh-button-progress-track { scale: 1; }
+.lh-button-progress-track > span { display: block; height: 100%; background: var(--lh-walnut); transform: scaleX(var(--lh-upload-progress)); transform-origin: left; transition: transform var(--lh-motion-normal) linear; }
+.lh-progress-button[data-loading="true"][data-indeterminate="true"] .lh-button-progress-track > span { width: 32%; transform: none; animation: lh-progress-travel 1s ease-in-out infinite alternate; }
+@keyframes lh-progress-travel { from { translate: 0; } to { translate: 210% 0; } }
+
+/* Individual scale leaves Popper's positioning transform intact. */
+.dropdown-menu.show, .lh-portal-results { transform-origin: top right; animation: lh-menu-open var(--lh-motion-fast) ease-out; }
+.dropdown-menu[data-popper-placement^="bottom-start"], .lh-portal-results { transform-origin: top left; }
+.dropdown-menu[data-popper-placement^="top-end"] { transform-origin: bottom right; }
+.dropdown-menu[data-popper-placement^="top-start"] { transform-origin: bottom left; }
+@keyframes lh-menu-open { from { scale: 0.94; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+.lh-portal-search { flex: 0 1 44px; transition: flex-basis var(--lh-motion-normal), max-width var(--lh-motion-normal); }
+.lh-portal-search.is-expanded { flex-basis: 320px; }
+.lh-search-launch { width: var(--lh-target); padding: var(--lh-space-8); }
+.lh-portal-search-field input { animation: lh-search-open var(--lh-motion-normal) ease-out; }
+@keyframes lh-search-open { from { clip-path: inset(0 80% 0 0); } to { clip-path: inset(0); } }
+@media (max-width: 767.98px) { .lh-portal-search.is-expanded { flex-basis: 100%; max-width: none; } }
+
+.lh-range-control { position: relative; padding-top: var(--lh-space-8); }
+.lh-range-control input { display: block; width: 100%; min-height: var(--lh-target); margin: 0; accent-color: var(--lh-walnut); cursor: ew-resize; }
+.lh-range-control input:disabled { cursor: default; }
+.lh-range-tooltip { position: absolute; left: clamp(40px, var(--lh-range-position), calc(100% - 40px)); top: 0; translate: -50% -75%; rotate: var(--lh-range-tilt); transform-origin: bottom; border-radius: var(--lh-radius); padding: var(--lh-space-4) var(--lh-space-8); color: var(--lh-surface); background: var(--lh-espresso); font-size: var(--lh-caption); white-space: nowrap; visibility: hidden; pointer-events: none; transition: rotate var(--lh-motion-fast) ease-out; }
+.lh-range-control:hover .lh-range-tooltip, .lh-range-control:focus-within .lh-range-tooltip { visibility: visible; }
+
+.lh-heart { overflow: visible; }
+.lh-heart-shape { display: inline-flex; transform-origin: center 65%; }
+.lh-heart-shape.is-active { color: var(--lh-danger); animation: lh-liquid-heart 480ms var(--lh-motion-spring); }
+.lh-heart:hover .lh-heart-shape.is-active, .lh-heart:active .lh-heart-shape.is-active { color: var(--lh-surface); }
+@keyframes lh-liquid-heart { 0% { scale: 0.65 0.8; rotate: -10deg; } 45% { scale: 1.25 0.85; rotate: 8deg; } 70% { scale: 0.9 1.15; rotate: -4deg; } 100% { scale: 1; rotate: 0deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .form-control, .form-select, .lh-switch-track, .lh-switch-track::after,
+  .lh-tab-indicator, .lh-progress-button-label, .lh-button-progress-track, .lh-button-progress-track > span,
+  .dropdown-menu.show, .lh-portal-results, .lh-portal-search, .lh-portal-search-field input,
+  .lh-range-tooltip, .lh-heart-shape.is-active, .lh-skeleton .placeholder::after { animation: none; transition: none; }
+  .lh-magnetic { translate: none; }
+  .btn:active:not(:disabled), .lh-switch-input:active + .lh-switch-track::after { scale: 1; }
+  .lh-skeleton .placeholder::after { display: none; }
+}
