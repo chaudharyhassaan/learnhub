@@ -45,7 +45,7 @@ export default function Home() {
             <h1 className="page-title">Courses taught by people who do the work.</h1>
             <p className="lh-hero-copy">Browse practical courses, enroll in one click and pick up where you left off.</p>
             <div className="lh-hero-actions">
-              <Link className="btn btn-primary" to="/courses">Browse courses</Link>
+              <Link className="btn btn-primary lh-direction-link" to="/courses">Browse courses <span aria-hidden="true">→</span></Link>
               <Link className="btn btn-text" to="/login">Log in</Link>
             </div>
           </div>

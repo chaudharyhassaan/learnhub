@@ -1,4 +1,7 @@
 import { Link, NavLink, useParams } from 'react-router-dom'
+import { ArrowRight } from 'react-bootstrap-icons'
+import CourseThumb from '../../components/common/CourseThumb'
+import ProgressBar from '../../components/common/ProgressBar'
 import PageHeader from '../../components/common/PageHeader'
 import LoadingState from '../../components/common/LoadingState'
 import ErrorState from '../../components/common/ErrorState'
@@ -9,22 +12,35 @@ import usePageTitle from '../../utils/usePageTitle'
 import LearningPaths from '../dashboard/LearningPaths'
 import useHomeData from '../public/useHomeData'
 
-const headers = ['Course', 'Progress', 'Learning time', 'Quiz average', 'Assignments', 'Last accessed']
+// Put progress first while keeping each course's metrics together.
 function Courses() {
   const result = useHomeData(getStudentTracking)
-  if (result.loading) return <LoadingState variant="table" />
+  if (result.loading) return <LoadingState variant="cards" />
   if (result.error) return <ErrorState message={result.error} onRetry={result.retry} />
   if (!result.data.courses.length) return <p>Enroll in a course to begin tracking your learning.</p>
-  return <div className="lh-tool-table" tabIndex={0} role="region" aria-label="My course tracking">
-    <table className="table">
-      <thead><tr>{headers.map(header => <th scope="col" key={header}>{header}</th>)}</tr></thead>
-      <tbody>{result.data.courses.map(item => <tr key={item.course._id}>
-        <th scope="row"><Link to={'/courses/' + item.course._id}>{item.course.title}</Link></th>
-        <td>{item.progress}%</td><td>{Math.round(item.totalSeconds / 60)} min</td><td>{item.quizAverage}%</td>
-        <td>{item.assignmentsSubmitted} / {item.assignmentsTotal}</td><td>{item.lastAccessedAt ? formatDateTime(item.lastAccessedAt) : 'Not yet'}</td>
-      </tr>)}</tbody>
-    </table>
-  </div>
+  return <ul className="lh-tracking-cards">
+    {result.data.courses.map(item => <li key={item.course._id}>
+      <article className="card lh-tracking-card">
+        <header>
+          <div className="lh-tracking-thumb"><CourseThumb title={item.course.title} thumbnail={item.course.thumbnail} /></div>
+          <div>
+            <h2>{item.course.title}</h2>
+            <small>{item.lastAccessedAt ? 'Last opened ' + formatDateTime(item.lastAccessedAt) : 'No activity yet'}</small>
+          </div>
+        </header>
+        <ProgressBar value={item.progress} label={item.course.title + ' progress'} />
+        <dl className="lh-tracking-metrics">
+          <div><dt>Learning time</dt><dd>{Math.round(item.totalSeconds / 60)} min</dd></div>
+          <div><dt>Quiz average</dt><dd>{item.quizAverage}%</dd></div>
+          <div><dt>Assignments</dt><dd>{item.assignmentsTotal ? item.assignmentsSubmitted + ' / ' + item.assignmentsTotal : 'None'}</dd></div>
+        </dl>
+        <Link className="btn btn-outline-primary lh-direction-link" to={'/learn/' + item.course._id}>
+          {item.progress === 100 ? 'Review lessons' : item.lastAccessedAt || item.progress > 0 ? 'Continue learning' : 'Start learning'}
+          <ArrowRight aria-hidden="true" />
+        </Link>
+      </article>
+    </li>)}
+  </ul>
 }
 
 export default function StudentTracking({ initialTab }) {

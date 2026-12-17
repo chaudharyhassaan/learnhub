@@ -16,6 +16,7 @@ import './styles/v2.css'
 import AppRoutes from './routes/AppRoutes'
 import InteractionEffects from './components/common/InteractionEffects'
 import './styles/interactions.css'
+import './styles/surfaces.css'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>

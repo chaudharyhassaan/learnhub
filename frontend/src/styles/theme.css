@@ -37,7 +37,7 @@ p { max-width: 65ch; }
   padding-inline: var(--lh-space-16);
 }
 a, .btn-text { color: var(--lh-walnut); text-decoration: none; }
-a:hover, .btn-text:hover { color: var(--lh-espresso); text-decoration: underline; }
+a:hover, .btn-text:hover { color: var(--lh-espresso); text-decoration: none; }
 a:active, .btn-text:active { color: var(--lh-pressed); }
 
 .btn {
@@ -157,7 +157,6 @@ a:active, .btn-text:active { color: var(--lh-pressed); }
   outline-offset: 2px;
 }
 
-.btn-text:hover, .btn-text:active { text-decoration: underline; }
 .form-control:disabled, .form-select:disabled { color: var(--lh-stone); opacity: 1; }
 main, .lh-page-header, .lh-page-header > *, .lh-field { min-width: 0; }
 h1, h2, h3, p, .lh-page-header, .toast-body, .lh-stat { overflow-wrap: anywhere; }
