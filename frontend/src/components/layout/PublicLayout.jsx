@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { calendarParts } from '../../utils/locale'
 import BrandLogo from '../common/BrandLogo'
+import LogoutButton from '../common/LogoutButton'
 
 const copyrightYear = calendarParts(new Date()).year
 const ThemeToggle = lazy(() => import('../common/ThemeToggle'))
@@ -26,7 +27,7 @@ export default function PublicLayout() {
         <div className="lh-account-links">
           {user ? <>
             <NavLink className="lh-nav-link" to="/dashboard" onClick={close}>Dashboard</NavLink>
-            <button type="button" className="btn btn-text" onClick={() => { logout(); close() }}>Log out</button>
+            <LogoutButton className="btn btn-text" onLogout={() => { logout(); close() }}>Log out</LogoutButton>
           </> : <>
             <NavLink className="lh-nav-link" to="/login" onClick={close}>Log in</NavLink>
             <NavLink className="btn btn-primary" to="/register" onClick={close}>Sign up</NavLink>

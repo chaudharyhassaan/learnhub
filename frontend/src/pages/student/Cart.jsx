@@ -1,6 +1,8 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
 import { ArrowRight, CheckCircle } from 'react-bootstrap-icons'
 import ProgressButton from '../../components/common/ProgressButton'
+import ConfirmModal from '../../components/common/ConfirmModal'
 import { useCart } from '../../context/CartContext'
 import PageHeader from '../../components/common/PageHeader'
 import ErrorState from '../../components/common/ErrorState'
@@ -18,6 +20,8 @@ export default function Cart() {
   const action = useDashboardAction()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const [confirming, setConfirming] = useState(false)
+  const [removing, setRemoving] = useState(null)
   const requested = params.get('course')
   const items = requested ? cart.data?.items.filter(course => course._id === requested) : cart.data?.items
   const chosen = requested && items?.[0]
@@ -34,8 +38,14 @@ export default function Cart() {
       {chosen && <button className="btn btn-text lh-fit-button" onClick={() => setParams({})}>See all cart items</button>}
       <ul className="lh-dashboard-list">{items.map(course => <li key={course._id}>
         <div><Link to={'/courses/' + course._id}>{course.title}</Link><p>{formatPrice(course.price)}</p></div>
-        <button className="btn btn-outline-primary" disabled={action.busy} onClick={() =>
-          action.run(() => removeCart(course._id), 'Removed from cart.', () => { if (chosen) setParams({}); cart.retry() })}>Remove</button>
+        <ProgressButton className="btn-outline-primary" disabled={action.busy}
+          loading={action.busy && removing === course._id} loadingLabel="Removing..." onClick={() => {
+            setRemoving(course._id)
+            action.run(() => removeCart(course._id), 'Removed from cart.', () => {
+              if (chosen) setParams({})
+              cart.retry()
+            }).finally(() => setRemoving(null))
+          }}>Remove</ProgressButton>
       </li>)}</ul>
       <p><strong>Total {formatMoney(chosen?.price ?? cart.data.total)}</strong></p>
       <div><p>Demo payment, no real money.{' '}
@@ -46,13 +56,23 @@ export default function Cart() {
           <option>Bank transfer</option>
           <option>Mobile wallet</option>
         </FormField>
-        <ProgressButton className="btn-primary" type="button" loading={action.busy} loadingLabel="Processing..."
-          onClick={() => action.run(() => checkout(chosen ? [chosen._id] : undefined), 'Checkout complete.', data => {
-            cart.retry()
-            navigate(data.order ? '/dashboard/student/cart/success/' + data.order._id : '/dashboard/student/courses')
-          })}>
-          Complete purchase
-        </ProgressButton></div>
+        <button className="btn btn-primary" type="button" disabled={action.busy} onClick={() => {
+          action.clearError()
+          setConfirming(true)
+        }}>Complete purchase</button></div>
+      <ConfirmModal show={confirming} title={items.length === 1 ? 'Are you sure you want to enroll?' : 'Enroll in these courses?'}
+        message={<>
+          {items.length === 1 ? <>Add <strong>{items[0].title}</strong> to My Courses.</>
+            : <>Add all <strong>{items.length} courses</strong> in your cart to My Courses.</>}
+          {' '}Demo total {formatMoney(chosen?.price ?? cart.data.total)}. No real money will be charged.
+        </>}
+        confirmLabel="Confirm enrollment" loadingLabel="Enrolling..." loading={action.busy} error={action.error?.message}
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => action.run(() => checkout(chosen ? [chosen._id] : undefined), 'Checkout complete.', data => {
+          setConfirming(false)
+          cart.retry()
+          navigate(data.order ? '/dashboard/student/cart/success/' + data.order._id : '/dashboard/student/courses')
+        })} />
     </>}
   </div>
 }

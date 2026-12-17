@@ -29,6 +29,9 @@
 .lh-hold-button { isolation: isolate; position: relative; overflow: hidden; min-width: 176px; touch-action: none; user-select: none; }
 .lh-hold-fill { position: absolute; inset: 0; background: var(--lh-danger-hover); z-index: -1; transform: scaleX(var(--lh-hold, 0)); transform-origin: left; }
 .lh-hold-button[aria-busy="true"]::before { display: none; }
+.lh-confirm-title { display: flex; align-items: center; gap: var(--lh-space-8); }
+.lh-confirm-title svg { color: var(--lh-danger); flex: 0 0 auto; }
+.lh-confirm-error { margin: var(--lh-space-12) 0 0; }
 
 .lh-sliding-tabs { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: var(--lh-space-4); width: fit-content; max-width: 100%; padding: var(--lh-space-4); border: var(--lh-border); border-radius: var(--lh-image-radius); }
 .lh-tab-indicator { position: absolute; inset: 0 auto auto 0; pointer-events: none; z-index: -1; border-radius: var(--lh-radius); background: var(--lh-sand-tint); transition: translate var(--lh-motion-normal) var(--lh-motion-spring), width var(--lh-motion-normal), height var(--lh-motion-normal); }
@@ -86,10 +89,11 @@
 @keyframes lh-liquid-heart { 0% { scale: 0.65 0.8; rotate: -10deg; } 45% { scale: 1.25 0.85; rotate: 8deg; } 70% { scale: 0.9 1.15; rotate: -4deg; } 100% { scale: 1; rotate: 0deg; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn, .form-control, .form-select, .lh-switch-track, .lh-switch-track::after,
+  .btn, .form-control, .form-select, .lh-switch-track, .lh-switch-track::after, .lh-progress-button,
   .lh-tab-indicator, .lh-progress-button-label, .lh-button-progress-track, .lh-button-progress-track > span,
   .dropdown-menu.show, .lh-portal-results, .lh-portal-search, .lh-portal-search-field input,
-  .lh-range-tooltip, .lh-heart-shape.is-active, .lh-skeleton .placeholder::after { animation: none; transition: none; }
+  .lh-range-tooltip, .lh-heart-shape.is-active, .lh-skeleton .placeholder::after,
+  .lh-progress-button[data-loading="true"][data-indeterminate="true"] .lh-button-progress-track > span { animation: none; transition: none; }
   .lh-magnetic { translate: none; }
   .btn:active:not(:disabled), .lh-switch-input:active + .lh-switch-track::after { scale: 1; }
   .lh-skeleton .placeholder::after { display: none; }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Book, Bookshelf, BoxArrowRight, Calendar3, ChevronDown, Diagram3, Gear, GraphUp, Grid, Inbox, People, QuestionCircle, ClipboardCheck, Compass, Folder2, Heart } from 'react-bootstrap-icons'
 import BrandLogo from '../common/BrandLogo'
+import LogoutButton from '../common/LogoutButton'
 
 const inbox = ['Inbox', '/dashboard/inbox', Inbox]
 const schedule = ['Schedule', '/dashboard/schedule', Calendar3]
@@ -76,9 +77,9 @@ export default function Sidebar({ role, onSelect, onLogout }) {
     ))}</nav>
     <nav className="lh-sidebar-footer" aria-label="Account navigation">
       {footer.map(item => <NavigationLink key={item[1]} item={item} onSelect={onSelect} />)}
-      <button type="button" className="btn btn-text lh-logout" onClick={onLogout}>
+      <LogoutButton className="btn btn-text lh-logout" onLogout={onLogout}>
         <BoxArrowRight size={20} aria-hidden="true" />Log Out
-      </button>
+      </LogoutButton>
     </nav>
   </div>
 }

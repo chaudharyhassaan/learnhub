@@ -11,12 +11,12 @@ import Login from '../pages/public/Login'
 import Register from '../pages/public/Register'
 import NotFound from '../pages/public/NotFound'
 import MyCourses from '../pages/student/MyCourses'
-import AdminUsers from '../pages/admin/AdminUsers'
-import AdminCourses from '../pages/admin/AdminCourses'
 const StudentDashboard = lazy(() => import('../pages/student/StudentDashboard'))
 const LessonViewer = lazy(() => import('../pages/student/LessonViewer'))
 const InstructorDashboard = lazy(() => import('../pages/instructor/InstructorDashboard'))
 const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'))
+const AdminUsers = lazy(() => import('../pages/admin/AdminUsers'))
+const AdminCourses = lazy(() => import('../pages/admin/AdminCourses'))
 const Inbox = lazy(() => import('../pages/dashboard/Inbox'))
 const Settings = lazy(() => import('../pages/dashboard/Settings'))
 const Help = lazy(() => import('../pages/dashboard/Help'))

@@ -1,7 +1,21 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 
 // Share subtle CTA movement and skeleton handoff without adding animation libraries.
 export default function InteractionEffects() {
+  const { pathname } = useLocation()
+  const previousPath = useRef(pathname)
+
+  useEffect(() => {
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const entrance = document.querySelector('main')?.animate(
+      [{ translate: '0 4px' }, { translate: '0 0' }], { duration: 220, easing: 'ease-out' },
+    )
+    return () => entrance?.cancel()
+  }, [pathname])
+
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const pointer = matchMedia('(hover: hover) and (pointer: fine)')
@@ -9,6 +23,7 @@ export default function InteractionEffects() {
     let movement = null
     let handoff = null
     let animation = null
+    const presses = new WeakMap()
     let skeletons = document.querySelectorAll('.lh-skeletons').length
     function reset() {
       cancelAnimationFrame(movement)
@@ -32,6 +47,17 @@ export default function InteractionEffects() {
       })
     }
     function leave(event) { if (!active?.contains(event.relatedTarget)) reset() }
+    function press(event) {
+      if (reduced.matches) return
+      const control = event.target.closest('button, a.btn, [role="button"]')
+      if (!control || control.matches(':disabled, [aria-disabled="true"], [aria-busy="true"], .lh-theme-toggle, .lh-hold-button')) return
+      // Play the response alongside the click, so keyboard, touch and mouse stay equally fast.
+      const duration = control.matches('.btn-primary, [type="submit"]') ? 220 : 160
+      presses.get(control)?.cancel()
+      presses.set(control, control.animate(
+        [{ scale: 1 }, { scale: 0.97, offset: 0.3 }, { scale: 1 }], { duration, easing: 'ease-out' },
+      ))
+    }
     const observer = new MutationObserver(() => {
       const next = document.querySelectorAll('.lh-skeletons').length
       if (skeletons > 0 && next === 0 && !reduced.matches) {
@@ -48,6 +74,7 @@ export default function InteractionEffects() {
     observer.observe(document.getElementById('root'), { childList: true, subtree: true })
     document.addEventListener('pointermove', move)
     document.addEventListener('pointerout', leave)
+    document.addEventListener('click', press, true)
     window.addEventListener('blur', reset)
     reduced.addEventListener('change', reset)
     return () => {
@@ -57,6 +84,7 @@ export default function InteractionEffects() {
       animation?.cancel()
       document.removeEventListener('pointermove', move)
       document.removeEventListener('pointerout', leave)
+      document.removeEventListener('click', press, true)
       window.removeEventListener('blur', reset)
       reduced.removeEventListener('change', reset)
     }

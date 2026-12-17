@@ -17,7 +17,7 @@ const loadFeatured = () => getCourses({ limit: 4, sort: 'newest' })
 
 const steps = [
   ['Browse', 'Search by topic or filter by category.'],
-  ['Enroll', 'Create a free account and enroll in one click.'],
+  ['Enroll', 'Create a free account and confirm your enrollment.'],
   ['Learn', 'Open lessons, mark them done and watch your progress grow.'],
 ]
 
@@ -43,7 +43,7 @@ export default function Home() {
         <div className="row g-4 align-items-center">
           <div className="col-md-6">
             <h1 className="page-title">Courses taught by people who do the work.</h1>
-            <p className="lh-hero-copy">Browse practical courses, enroll in one click and pick up where you left off.</p>
+            <p className="lh-hero-copy">Browse practical courses, enroll in the ones you want and pick up where you left off.</p>
             <div className="lh-hero-actions">
               <Link className="btn btn-primary lh-direction-link" to="/courses">Browse courses <span aria-hidden="true">→</span></Link>
               <Link className="btn btn-text" to="/login">Log in</Link>
