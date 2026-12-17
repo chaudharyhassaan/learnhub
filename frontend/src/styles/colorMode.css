@@ -71,12 +71,18 @@
     mask-image: url('./ink-wipe.svg');
     mask-mode: alpha;
     mask-repeat: no-repeat;
-    mask-size: 360% 100%;
-    animation: lh-ink-wipe 840ms cubic-bezier(0.33, 0.05, 0.24, 1) both;
+    animation: lh-ink-wipe 2200ms cubic-bezier(0.45, 0.1, 0.55, 0.9) both;
   }
 }
 
 @keyframes lh-ink-wipe {
-  from { mask-position: 104% center; }
-  to { mask-position: left center; }
+  from {
+    mask-size: 0 0;
+    mask-position: var(--lh-wipe-x) var(--lh-wipe-y);
+  }
+  to {
+    mask-size: calc(2 * var(--lh-wipe-radius)) calc(2 * var(--lh-wipe-radius));
+    mask-position: calc(var(--lh-wipe-x) - var(--lh-wipe-radius))
+      calc(var(--lh-wipe-y) - var(--lh-wipe-radius));
+  }
 }
