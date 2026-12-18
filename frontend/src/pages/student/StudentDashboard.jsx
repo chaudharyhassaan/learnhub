@@ -68,27 +68,27 @@ export default function StudentDashboard() {
   const { user } = useAuth()
   const [period, setPeriod] = useState('week')
   const load = useCallback(() => getStudentOverview(period), [period])
-  const result = useHomeData(load)
+  const result = useHomeData(load, undefined, { keepPrevious: true })
   const data = result.data
   return <div className="lh-overview-grid">
     <div className="lh-overview-main">
       <PageHeader title={'Welcome back, ' + user.name.trim().split(/\s+/)[0]} description="Pick up where you left off." />
-      <section className="lh-v2-section"><div className="lh-section-heading"><h2>My Statistics</h2>
+      <section className="lh-v2-section lh-overview-stats"><div className="lh-section-heading"><h2>My Statistics</h2>
         <FormField label="Period" as="select" value={period} onChange={event => setPeriod(event.target.value)}>
           <option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="all">All time</option>
         </FormField>
       </div>
-        {result.loading && <LoadingState variant="cards" />}
+        {result.loading && <LoadingState variant="cards" count={4} />}
         {result.error && <ErrorState message={result.error} onRetry={result.retry} />}
-        {data && <Statistics stats={data.stats} />}
+        {!result.loading && data && <Statistics stats={data.stats} />}
       </section>
       {data && <>
-        <Achievements achievements={data.achievements} />
-        <section className="lh-v2-section">
+        <section className="lh-v2-section lh-overview-enrolled">
           <div className="lh-section-heading"><h2>My Courses</h2><Link className="btn btn-text" to="/dashboard/student/courses">View All</Link></div>
           {data.courses.length ? <EnrolledCourses courses={data.courses.map(course => ({ course, progress: course.progress }))} />
             : <div><p>No enrollments yet.</p><Link className="btn btn-outline-primary" to="/dashboard/student/browse">Browse Courses</Link></div>}
         </section>
+        <Achievements achievements={data.achievements} />
         <section className="lh-v2-section">
           <div className="lh-section-heading"><h2>My Groups</h2><Link className="btn btn-text" to="/dashboard/student/groups">View All</Link></div>
           <GroupCards groups={data.groups} />

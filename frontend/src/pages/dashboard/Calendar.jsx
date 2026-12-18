@@ -74,6 +74,9 @@ export default function Calendar({ compact = false, onEdit, onAdd, calendarVersi
   const result = useHomeData(load, calendarVersion)
   const all = result.data?.events || []
   const events = all.filter(event => overlaps(event, selected))
+  // An empty date only needs the timeline when the current-time marker is visible.
+  const showTimeline = events.length > 0 ||
+    (today >= pakistanDate(year, month, selectedDay, 8) && today <= pakistanDate(year, month, selectedDay, 18))
 
   return <section className={compact ? 'card lh-events-panel' : 'lh-events-panel'}>
     {compact && <div className="lh-section-heading"><h2>Events</h2><Link className="btn btn-text" to="/dashboard/schedule">View All</Link></div>}
@@ -95,16 +98,18 @@ export default function Calendar({ compact = false, onEdit, onAdd, calendarVersi
           aria-label={formatCalendarDay(day) + (hasEvent ? ', has events' : '')} onClick={() => setSelected(day)}>{index + 1}</button>
       })}
     </div>
-    <div className="lh-section-heading"><h3>{formatCalendarDay(selected)}</h3>
-      {onAdd && <button type="button" className="btn btn-primary" onClick={() => onAdd(selected)}>Add event</button>}
+    <div className="lh-events-day" key={formatCalendarDay(selected)}>
+      <div className="lh-section-heading"><h3>{formatCalendarDay(selected)}</h3>
+        {onAdd && <button type="button" className="btn btn-primary" onClick={() => onAdd(selected)}>Add event</button>}
+      </div>
+      {result.loading && <LoadingState count={2} />}
+      {result.error && <ErrorState message={result.error} onRetry={result.retry} />}
+      {result.data && events.length === 0 && <p>No events on this date.</p>}
+      {compact && result.data && showTimeline && <Timeline events={events} day={selected} now={today} />}
+      {!compact && <ul className="lh-dashboard-list">{events.map(event => <li key={event._id}>
+        <div><strong>{event.title}</strong><p>{eventTime(event)} · {event.type}</p>{event.description && <p>{event.description}</p>}</div>
+        {onEdit && <button type="button" className="btn btn-outline-primary" onClick={() => onEdit(event)}>Edit</button>}
+      </li>)}</ul>}
     </div>
-    {result.loading && <LoadingState count={2} />}
-    {result.error && <ErrorState message={result.error} onRetry={result.retry} />}
-    {result.data && events.length === 0 && <p>No events on this date.</p>}
-    {compact && result.data && <Timeline events={events} day={selected} now={today} />}
-    {!compact && <ul className="lh-dashboard-list">{events.map(event => <li key={event._id}>
-      <div><strong>{event.title}</strong><p>{eventTime(event)} · {event.type}</p>{event.description && <p>{event.description}</p>}</div>
-      {onEdit && <button type="button" className="btn btn-outline-primary" onClick={() => onEdit(event)}>Edit</button>}
-    </li>)}</ul>}
   </section>
 }

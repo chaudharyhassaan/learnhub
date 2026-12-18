@@ -1,6 +1,18 @@
 .lh-admin-page { display: grid; gap: var(--lh-space-24); min-width: 0; }
 .lh-admin-page section h2 { margin-bottom: var(--lh-space-16); }
-.lh-admin-summary { font-size: var(--lh-caption); margin-bottom: 0; }
+.lh-admin-totals, .lh-admin-chart-pair, .lh-admin-panel {
+  min-width: 0;
+  background: var(--lh-surface);
+  border: var(--lh-border);
+  border-radius: var(--lh-card-radius);
+}
+.lh-admin-totals, .lh-admin-panel, .lh-admin-chart-pair section { padding: var(--lh-space-16); }
+.lh-admin-chart-pair { display: grid; }
+.lh-admin-chart-pair section + section { border-top: var(--lh-border); }
+.lh-admin-summary { display: flex; flex-wrap: wrap; gap: var(--lh-space-8) var(--lh-space-24); margin: 0; }
+.lh-admin-summary > div { display: flex; gap: var(--lh-space-8); }
+.lh-admin-summary dt { font-weight: var(--lh-semibold); color: var(--lh-espresso); }
+.lh-admin-summary dd { margin: 0; }
 .lh-admin-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--lh-space-12); }
 .lh-admin-bars li {
   display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(2ch, auto);
@@ -8,6 +20,8 @@
 }
 .lh-admin-track { height: var(--lh-space-8); background: var(--lh-sand); border-radius: var(--lh-radius); overflow: hidden; }
 .lh-admin-track > div { height: 100%; background: var(--lh-walnut); }
+.lh-admin-overview .lh-admin-track > div { transform-origin: left; animation: lh-admin-bar-draw 360ms ease-out; }
+@keyframes lh-admin-bar-draw { from { scale: 0 1; } }
 .lh-admin-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--lh-space-4); max-width: 560px; }
 .lh-admin-day { display: grid; justify-items: center; gap: var(--lh-space-4); font-size: var(--lh-caption); }
 .lh-admin-column { display: flex; align-items: end; justify-content: center; width: 100%; height: var(--lh-space-96); margin-top: var(--lh-space-24); border-bottom: var(--lh-border); }
@@ -23,4 +37,11 @@
 .lh-admin-pagination { flex-wrap: wrap; }
 .lh-admin-delete { color: var(--lh-danger); }
 .lh-admin-delete:hover, .lh-admin-delete:active { color: var(--lh-danger-hover); }
+@media (min-width: 768px) {
+  .lh-admin-chart-pair { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .lh-admin-chart-pair section + section { border-top: 0; border-inline-start: var(--lh-border); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-admin-overview .lh-admin-track > div { animation: none; }
+}
 .lh-workspace, .lh-dashboard-main { min-width: 0; }

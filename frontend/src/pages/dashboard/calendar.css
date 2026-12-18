@@ -2,14 +2,18 @@
 .lh-section-heading, .lh-month-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--lh-space-8); }
 .lh-section-heading h2, .lh-section-heading h3 { margin: 0; }
 .lh-month-heading { margin-block: var(--lh-space-8); }
-.lh-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-bottom: var(--lh-space-16); }
+.lh-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); margin-bottom: var(--lh-space-16); overflow-x: auto; }
 .lh-calendar-grid span { text-align: center; color: var(--lh-stone); font-size: var(--lh-caption); }
-.lh-calendar-grid button { min-height: var(--lh-target); border: 1px solid transparent; background: var(--lh-surface); color: var(--lh-espresso); border-radius: var(--lh-radius); }
+.lh-calendar-grid button { min-height: var(--lh-target); border: 1px solid transparent; background: var(--lh-surface); color: var(--lh-espresso); border-radius: var(--lh-radius); transition: background-color var(--lh-motion-fast); }
 .lh-calendar-grid .lh-calendar-event { color: var(--lh-danger); font-weight: var(--lh-semibold); }
 .lh-calendar-grid button[aria-current] { border-color: var(--lh-walnut); }
-.lh-calendar-grid button[aria-pressed="true"] { background: var(--lh-sand); }
 .lh-calendar-grid button:hover { background: var(--lh-sand-tint); }
-.lh-calendar-grid button:active { background: var(--lh-sand); }
+.lh-calendar-grid button[aria-pressed="true"], .lh-calendar-grid button:active { background: var(--lh-sand); }
+.lh-calendar-grid .lh-calendar-event:is([aria-pressed="true"], :active) { color: var(--lh-danger-hover); }
+.lh-calendar-grid button:focus-visible { outline-offset: -3px; }
+.lh-events-day { border-top: var(--lh-border); padding-top: var(--lh-space-12); animation: lh-day-selection 200ms ease-out; }
+.lh-events-day > p { margin: var(--lh-space-4) 0 0; }
+@keyframes lh-day-selection { from { translate: 0 4px; } }
 .lh-timeline { position: relative; margin-block: var(--lh-space-24); height: 480px; }
 .lh-hour { position: absolute; width: 100%; border-top: var(--lh-border); }
 .lh-hour span { padding-top: var(--lh-space-4); display: inline-block; color: var(--lh-stone); font-size: var(--lh-caption); }
@@ -22,5 +26,9 @@
 .lh-dashboard-list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--lh-space-8); border-bottom: var(--lh-border); padding-block: var(--lh-space-8); }
 .lh-dashboard-list p { margin: var(--lh-space-4) 0 0; }
 @media (max-width: 420px) {
-  .lh-events-panel { padding-inline: 0; }
+  .lh-events-panel { padding-inline: var(--lh-space-4); }
+  .lh-events-panel.card > .lh-section-heading, .lh-events-panel.card > .lh-events-day { padding-inline: var(--lh-space-8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-events-day, .lh-calendar-grid button { animation: none; transition: none; }
 }

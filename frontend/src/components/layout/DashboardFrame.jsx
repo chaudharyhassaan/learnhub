@@ -31,19 +31,23 @@ export default function DashboardFrame({ user, title, subtitle, onLogout, childr
           <strong>{title}</strong>
           {subtitle && <p>{subtitle}</p>}
         </div>
-        <Suspense fallback={<div className="lh-portal-search" aria-label="Loading search" aria-busy="true" />}>
-          <DashboardSearch role={user.role} />
-        </Suspense>
-        {cart && <Link className="btn btn-outline-primary lh-v2-cart-link" to="/dashboard/student/cart"
-          aria-label={count === undefined ? 'Cart' : 'Cart, ' + count + ' items'}>
-          <Cart3 size={20} aria-hidden="true" />{count > 0 && <span aria-hidden="true">{count}</span>}
-        </Link>}
-        <DashboardNotifications />
-        <Suspense fallback={<span className="lh-theme-toggle" aria-hidden="true" />}><ThemeToggle /></Suspense>
+        <div className="lh-portal-controls">
+          <Suspense fallback={<div className="lh-portal-search" aria-label="Loading search" aria-busy="true" />}>
+            <DashboardSearch role={user.role} />
+          </Suspense>
+          <div className="lh-portal-tools">
+            {cart && <Link className="btn btn-outline-primary lh-v2-cart-link" to="/dashboard/student/cart"
+              aria-label={count === undefined ? 'Cart' : 'Cart, ' + count + ' items'}>
+              <Cart3 size={20} aria-hidden="true" />{count > 0 && <span aria-hidden="true">{count}</span>}
+            </Link>}
+            <DashboardNotifications />
+            <Suspense fallback={<span className="lh-theme-toggle" aria-hidden="true" />}><ThemeToggle /></Suspense>
+          </div>
+        </div>
         <div className="lh-portal-profile">
           <span className="lh-avatar" aria-hidden="true">{getInitials(user.name)}</span>
-          <div><strong>{user.name}</strong>
-            {user.headline && <small>{user.headline}</small>}
+          <div><strong title={user.name}>{user.name}</strong>
+            {user.headline && <small className="lh-profile-headline">{user.headline}</small>}
             <small>{user.role}</small>
           </div>
         </div>

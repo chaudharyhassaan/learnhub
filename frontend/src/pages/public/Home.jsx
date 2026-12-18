@@ -40,45 +40,50 @@ export default function Home() {
   return (
     <div className="home-page lh-home">
       <section className="section container-narrow lh-home-hero">
-        <div className="row g-4 align-items-center">
-          <div className="col-md-6">
+        <div className="lh-home-hero-grid">
+          <div>
             <h1 className="page-title">Courses taught by people who do the work.</h1>
             <p className="lh-hero-copy">Browse practical courses, enroll in the ones you want and pick up where you left off.</p>
             <div className="lh-hero-actions">
-              <Link className="btn btn-primary lh-direction-link" to="/courses">Browse courses <span aria-hidden="true">→</span></Link>
-              <Link className="btn btn-text" to="/login">Log in</Link>
+              <Link className="btn btn-primary" to="/courses">Browse courses</Link>
+              <Link className="btn btn-text" to={user ? '/dashboard' : '/login'}>{user ? 'Dashboard' : 'Log in'}</Link>
             </div>
           </div>
-          <div className="col-md-6"><HeroImage /></div>
+          <HeroImage />
         </div>
       </section>
 
-      <section className="section container-narrow">
-        <h2 className="lh-home-stats-title">LearnHub right now</h2>
-        {stats.loading && <div role="status">
-          <span className="visually-hidden">Loading LearnHub statistics</span>
-          <div className="lh-home-stats-skeleton" aria-hidden="true">
-            {[1, 2, 3].map(column => <div key={column}><span /><span /></div>)}
+      <section className="container-narrow" aria-labelledby="home-stats">
+        <div className="lh-home-stats">
+          <h2 id="home-stats">LearnHub right now</h2>
+          {stats.loading && <div role="status">
+            <span className="visually-hidden">Loading LearnHub statistics</span>
+            <div className="lh-home-stats-skeleton" aria-hidden="true">
+              {[1, 2, 3].map(column => <div key={column}><span /><span /></div>)}
+            </div>
+          </div>}
+          {stats.error && <ErrorState message={stats.error} onRetry={stats.retry} />}
+          {stats.data && (
+            <StatRow>
+              <StatItem label="Courses" value={stats.data.courses} />
+              <StatItem label="Learners" value={stats.data.learners} />
+              <StatItem label="Instructors" value={stats.data.instructors} />
+            </StatRow>
+          )}
+        </div>
+      </section>
+
+      <section className="section container-narrow" aria-labelledby="home-featured">
+        <div className="lh-home-course-intro">
+          <div>
+            <h2>Learning online gets scattered.</h2>
+            <p>Videos live in one tab, notes in another, and nothing tells you how far you have come.</p>
           </div>
-        </div>}
-        {stats.error && <ErrorState message={stats.error} onRetry={stats.retry} />}
-        {stats.data && (
-          <StatRow>
-            <StatItem label="Courses" value={stats.data.courses} />
-            <StatItem label="Learners" value={stats.data.learners} />
-            <StatItem label="Instructors" value={stats.data.instructors} />
-          </StatRow>
-        )}
-      </section>
-
-      <section className="section container-narrow">
-        <h2>Learning online gets scattered.</h2>
-        <p>Videos live in one tab, notes in another, and nothing tells you how far you have come.</p>
-      </section>
-
-      <section className="section container-narrow">
-        <h2>One place for every course.</h2>
-        <p>LearnHub keeps your courses, lessons and progress together.</p>
+          <div>
+            <h2 id="home-featured">One place for every course.</h2>
+            <p>LearnHub keeps your courses, lessons and progress together.</p>
+          </div>
+        </div>
         {featured.loading && <LoadingState variant="cards" count={4} />}
         {featured.error && <ErrorState message={featured.error} onRetry={featured.retry} />}
         {featured.data?.courses.length === 0 && (
@@ -87,12 +92,8 @@ export default function Home() {
         )}
         {featured.data?.courses.length > 0 && (
           <>
-            <div className="row g-3">
-              {featured.data.courses.slice(0, 4).map(course => (
-                <div key={course._id} className="col-12 col-md-6 col-lg-3 d-flex">
-                  <div className="w-100 d-flex flex-column"><CourseCard course={course} /></div>
-                </div>
-              ))}
+            <div className="lh-home-course-grid">
+              {featured.data.courses.slice(0, 4).map(course => <CourseCard key={course._id} course={course} />)}
             </div>
             <Link className="btn btn-outline-primary lh-see-courses" to="/courses">See all courses</Link>
           </>
@@ -101,9 +102,9 @@ export default function Home() {
 
       <section className="section container-narrow">
         <h2 className="lh-steps-title">How it works</h2>
-        <ol className="row g-4 lh-home-steps" role="list">
+        <ol className="lh-home-steps" role="list">
           {steps.map(([title, description], index) => (
-            <li key={title} className="col-md-4">
+            <li key={title}>
               <span aria-hidden="true">{index + 1}</span>
               <h3>{title}</h3>
               <p>{description}</p>
@@ -112,8 +113,8 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="section container-narrow">
-        <h2>Questions</h2>
+      <section className="section container-narrow lh-home-questions" aria-labelledby="home-questions">
+        <h2 id="home-questions">Questions</h2>
         <Accordion flush className="lh-home-faq">
           {questions.map(([question, answer]) => (
             <Accordion.Item key={question} eventKey={question}>

@@ -26,6 +26,6 @@ export default function useHomeData(load, version, { keepPrevious = false } = {}
   }
 
   const current = result.load === load && result.version === version
-  const previous = keepPrevious && result.load === load ? result.data : null
+  const previous = keepPrevious ? result.data : null
   return { ...(current ? result : { ...pending, data: previous }), retry }
 }

@@ -50,32 +50,37 @@ export default function AdminDashboard() {
   const activity = useHomeData(getAuditLogs)
   const data = analytics.data
   const logs = activity.data?.logs.slice(0, 10)
-  return <div className="lh-admin-page">
+  return <div className="lh-admin-page lh-admin-overview">
     <PageHeader title="Overview" />
     {analytics.loading && <LoadingState />}
     {analytics.error && <ErrorState message={analytics.error} onRetry={analytics.retry} />}
     {data && <>
-      <div>
+      <div className="lh-admin-totals">
         <StatRow>
           <StatItem label="Users" value={data.totals.users} />
           <StatItem label="Courses" value={data.totals.courses} />
           <StatItem label="Enrollments" value={data.totals.enrollments} />
         </StatRow>
-        <p className="lh-admin-summary">Lessons: {formatNumber(data.totals.lessons)} / Average progress: {data.averageProgress}%</p>
+        <dl className="lh-admin-summary">
+          <div><dt>Lessons</dt><dd>{formatNumber(data.totals.lessons)}</dd></div>
+          <div><dt>Average progress</dt><dd>{data.averageProgress}%</dd></div>
+        </dl>
       </div>
-      <section><h2>Users by role</h2>
-        <HorizontalBars rows={roles.map(label => ({ label, count: data.usersByRole[label] }))} />
-      </section>
-      <section><h2>Top courses</h2>
-        {data.topCourses.length ? <HorizontalBars rows={data.topCourses.slice(0, 5).map(course => ({
-          label: course.title, count: course.enrollments,
-        }))} /> : <p>No course enrollments yet. Check back after students enroll.</p>}
-      </section>
-      <section><h2>Enrollments in the last 7 days</h2>
+      <div className="lh-admin-chart-pair">
+        <section><h2>Users by role</h2>
+          <HorizontalBars rows={roles.map(label => ({ label, count: data.usersByRole[label] }))} />
+        </section>
+        <section><h2>Top courses</h2>
+          {data.topCourses.length ? <HorizontalBars rows={data.topCourses.slice(0, 5).map(course => ({
+            label: course.title, count: course.enrollments,
+          }))} /> : <p>No course enrollments yet. Check back after students enroll.</p>}
+        </section>
+      </div>
+      <section className="lh-admin-panel"><h2>Enrollments in the last 7 days</h2>
         <DailyEnrollments days={data.enrollmentsLast7Days} />
       </section>
     </>}
-    <section><h2>Recent admin activity</h2>
+    <section className="lh-admin-panel"><h2>Recent admin activity</h2>
       {activity.loading && <LoadingState variant="table" />}
       {activity.error && <ErrorState message={activity.error} onRetry={activity.retry} />}
       {logs?.length === 0 && <p>No admin activity yet. Changes to users and courses will appear here.</p>}
