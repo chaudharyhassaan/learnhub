@@ -36,7 +36,7 @@ function Metrics({ data }) {
       <div className="lh-donut">
         <svg viewBox="0 0 120 120" aria-hidden="true">
           <circle cx="60" cy="60" r="50" fill="none" stroke="var(--lh-sand)" strokeWidth="12" />
-          <circle cx="60" cy="60" r="50" fill="none" stroke="var(--lh-espresso)" strokeWidth="12"
+          <circle className="lh-donut-fill" cx="60" cy="60" r="50" fill="none" stroke="var(--lh-espresso)" strokeWidth="12"
             pathLength="100" strokeDasharray={data.completionRate + ' 100'} transform="rotate(-90 60 60)" />
         </svg>
         <div><Award size={24} aria-hidden="true" /><strong>{data.completionRate}%</strong></div>
@@ -57,14 +57,14 @@ export default function InstructorDashboard() {
       {result.error && <ErrorState message={result.error} onRetry={result.retry} />}
       {data && <>
         <Metrics data={data} />
-        <section>
+        <section className="lh-v2-section">
           <div className="lh-section-heading"><h2>My Courses</h2>
             <Link className="btn btn-text" to="/dashboard/instructor/courses">View All</Link></div>
           {data.courses.length ? <div className="lh-overview-courses">
             {data.courses.map(course => <CourseCard key={course._id} course={course} dashboard />)}
           </div> : <p>Create a course to see it here.</p>}
         </section>
-        <section>
+        <section className="lh-v2-section">
           <div className="lh-section-heading"><h2>My Groups</h2>
             <Link className="btn btn-text" to="/dashboard/instructor/groups">View All</Link></div>
           <GroupCards groups={data.groups} manage />
