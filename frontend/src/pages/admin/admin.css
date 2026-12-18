@@ -37,6 +37,14 @@
 .lh-admin-pagination { flex-wrap: wrap; }
 .lh-admin-delete { color: var(--lh-danger); }
 .lh-admin-delete:hover, .lh-admin-delete:active { color: var(--lh-danger-hover); }
+@media (max-width: 575.98px) {
+  .lh-admin-totals .lh-stat-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+  .lh-admin-totals .lh-stat { justify-content: flex-end; padding-inline: var(--lh-space-8); }
+  .lh-admin-totals .lh-stat:first-child { padding-inline-start: 0; }
+  .lh-admin-totals .lh-stat:last-child { padding-inline-end: 0; }
+}
 @media (min-width: 768px) {
   .lh-admin-chart-pair { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .lh-admin-chart-pair section + section { border-top: 0; border-inline-start: var(--lh-border); }
