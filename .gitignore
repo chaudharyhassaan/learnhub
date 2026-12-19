@@ -16,3 +16,7 @@ build
 # Uploaded files (keep the folder itself)
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# Local project notes
+/AGENTS.md
+/HANDOFF.md
