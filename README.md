@@ -5,15 +5,8 @@
 LearnHub is a MERN learning management system for browsing courses, publishing lessons, and tracking learning progress. Students enroll and continue lessons from their dashboards, instructors manage course content, and administrators manage accounts and review platform activity.
 
 - Repository: [chaudharyhassaan/learnhub](https://github.com/chaudharyhassaan/learnhub)
-- Live frontend: [Vercel URL]
-- Live API: [Render URL]
+- Live frontend: (https://learnhub-navy-alpha.vercel.app/)
 
-## Screenshots
-
-- [Add home page and course catalogue screenshots]
-- [Instructor dashboard](docs/screenshots/instructor-dashboard.png)
-- [Student dashboard](docs/screenshots/student-dashboard.png)
-- [Add student lesson viewer and admin overview screenshots]
 
 ## Features by role
 
@@ -302,7 +295,5 @@ After Vercel assigns the frontend URL, set that exact origin in Render's `CLIENT
 
 ## Author
 
-- Name: [Your name]
-- Batch: [Your batch]
+- Name: Muhammad Hassaan Sajid
 
-LearnHub is my MERN Stack final project. I used AI for some coding assistance.
