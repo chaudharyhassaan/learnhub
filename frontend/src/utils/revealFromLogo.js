@@ -33,14 +33,17 @@ export default function revealFromLogo(stage, logo, onComplete) {
 
   elements.forEach((element, index) => {
     const box = element.getBoundingClientRect()
+    const original = getComputedStyle(element)
+    const finalTransform = original.transform
+    const baseTransform = finalTransform === 'none' ? '' : ' ' + finalTransform
+    const finalOpacity = original.opacity
     const x = centerX - box.left - box.width / 2
     const y = centerY - box.top - box.height / 2
     element.style.visibility = 'visible'
     running.push(element.animate([
-      { transform: 'translate(' + x + 'px, ' + y + 'px) rotate(' + (index % 2 ? 7 : -7) + 'deg) scale(.035)', opacity: 0 },
-      { opacity: 1, offset: .18 },
-      { transform: 'translate(0, 0) rotate(0deg) scale(1.015)', opacity: 1, offset: .82 },
-      { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1 },
+      { transform: 'translate(' + x + 'px, ' + y + 'px) rotate(' + (index % 2 ? 7 : -7) + 'deg) scale(.035)' + baseTransform, opacity: 0 },
+      { opacity: finalOpacity, offset: .18 },
+      { transform: finalTransform, opacity: finalOpacity },
     ], { duration: 1700, delay: Math.min(index * 105, 1200), easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' }))
   })
   reduced.addEventListener('change', finish)

@@ -66,7 +66,7 @@ export default function AppPreloader({ children }) {
   }, [visible, revealing])
 
   return <>
-    <div ref={stage} className={visible ? 'lh-app-stage is-loading' : 'lh-app-stage'}
+    <div ref={stage} className={'lh-app-stage' + (visible ? ' is-loading' : '') + (revealing ? ' is-revealing' : '')}
       aria-hidden={visible || undefined} inert={visible}>{children}</div>
     {visible && <StartupScreen revealing={revealing} />}
   </>

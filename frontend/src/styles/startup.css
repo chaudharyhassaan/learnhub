@@ -1,3 +1,5 @@
+/* Keep page geometry fixed when closing the modal restores the scrollbar. */
+html { scrollbar-gutter: stable; }
 .lh-startup {
   --loop: 4.4s;
   --lh-startup-light: color-mix(in srgb, var(--lh-sand) 55%, var(--lh-surface));
@@ -10,12 +12,14 @@
   padding: var(--lh-space-16);
   border: 0;
   background: var(--lh-bg);
+  transition: background-color 520ms ease-out;
   color: var(--lh-walnut);
   text-align: center;
 }
 [data-bs-theme="dark"] .lh-startup { --lh-startup-light: var(--lh-ink); }
 .lh-startup[open] { display: grid; place-items: center; }
 .lh-app-stage.is-loading { visibility: hidden; overflow: clip; }
+.lh-app-stage.is-loading.is-revealing { visibility: visible; overflow: visible; }
 .lh-startup::backdrop { background: transparent; }
 .lh-startup.is-revealing { background: transparent; pointer-events: none; }
 .lh-startup.is-revealing .lh-startup-brand { opacity: 0; transition: opacity 520ms ease-out; }
