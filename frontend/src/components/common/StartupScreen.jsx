@@ -27,7 +27,7 @@ function LoadingMark() {
 }
 
 // The application keeps this single dialog mounted until its first page is ready.
-export default function StartupScreen() {
+export default function StartupScreen({ revealing = false }) {
   const dialog = useRef(null)
   const [slow, setSlow] = useState(false)
 
@@ -41,7 +41,7 @@ export default function StartupScreen() {
     }
   }, [])
 
-  return <dialog className="lh-startup" ref={dialog} aria-label="Loading LearnHub"
+  return <dialog className={'lh-startup' + (revealing ? ' is-revealing' : '')} ref={dialog} aria-label="Loading LearnHub"
     onCancel={event => event.preventDefault()}>
     <div className="lh-startup-brand">
       <LoadingMark />

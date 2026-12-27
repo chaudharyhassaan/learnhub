@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import api from '../../services/api'
 import StartupScreen from './StartupScreen'
+import revealFromLogo from '../../utils/revealFromLogo'
 
 // Show one full logo cycle per document load while the initial page requests run behind it.
 export default function AppPreloader({ children }) {
@@ -8,7 +9,9 @@ export default function AppPreloader({ children }) {
   const [cycleFinished, setCycleFinished] = useState(false)
   const [pageLoaded, setPageLoaded] = useState(document.readyState === 'complete')
   const [pending, setPending] = useState(0)
+  const [revealing, setRevealing] = useState(false)
   const requests = useRef(new Set())
+  const stage = useRef(null)
 
   useLayoutEffect(() => {
     if (!visible) return
@@ -47,11 +50,24 @@ export default function AppPreloader({ children }) {
   }, [])
 
   useEffect(() => {
-    if (!visible || !cycleFinished || !pageLoaded || pending) return
+    if (!visible || revealing || !cycleFinished || !pageLoaded || pending) return
     // Allow a restored session or lazy page to start its own initial requests.
-    const settle = setTimeout(() => setVisible(false), 200)
+    const settle = setTimeout(() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) setVisible(false)
+      else setRevealing(true)
+    }, 200)
     return () => clearTimeout(settle)
-  }, [visible, cycleFinished, pageLoaded, pending])
+  }, [visible, revealing, cycleFinished, pageLoaded, pending])
 
-  return <>{children}{visible && <StartupScreen />}</>
+  useLayoutEffect(() => {
+    if (!visible || !revealing) return
+    const logo = document.querySelector('.lh-startup-mark')
+    return revealFromLogo(stage.current, logo, () => setVisible(false))
+  }, [visible, revealing])
+
+  return <>
+    <div ref={stage} className={visible ? 'lh-app-stage is-loading' : 'lh-app-stage'}
+      aria-hidden={visible || undefined} inert={visible}>{children}</div>
+    {visible && <StartupScreen revealing={revealing} />}
+  </>
 }
