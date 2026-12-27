@@ -6,6 +6,14 @@
 }
 .btn, .form-control, .form-select { transition: background-color var(--lh-motion-fast), border-color var(--lh-motion-fast), color var(--lh-motion-fast), box-shadow var(--lh-motion-fast), scale var(--lh-motion-fast); }
 .btn:active:not(:disabled) { scale: 0.98; }
+/* Mouse movement stays within 4px and returns smoothly when the pointer leaves. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn-primary {
+    translate: var(--lh-magnet-x, 0px) var(--lh-magnet-y, 0px);
+    transition: translate var(--lh-motion-normal) ease-out, background-color var(--lh-motion-fast),
+      border-color var(--lh-motion-fast), color var(--lh-motion-fast), box-shadow var(--lh-motion-fast), scale var(--lh-motion-fast);
+  }
+}
 
 /* The checkbox remains in the form and its label supplies the full 44px hit target. */
 .lh-switch { display: inline-flex; align-items: center; gap: var(--lh-space-8); min-height: var(--lh-target); position: relative; cursor: pointer; }

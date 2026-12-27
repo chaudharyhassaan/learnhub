@@ -18,6 +18,59 @@ export default function InteractionEffects() {
 
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)')
+    let active = null
+    let bounds = null
+    let frame = null
+
+    function reset() {
+      cancelAnimationFrame(frame)
+      active?.style.removeProperty('--lh-magnet-x')
+      active?.style.removeProperty('--lh-magnet-y')
+      active = null
+    }
+
+    // Keep the original bounds so the moving button cannot pull itself further away.
+    function follow(event) {
+      if (reduced.matches || !mouse.matches || event.pointerType !== 'mouse') { reset(); return }
+      const button = event.target.closest('.btn-primary')
+      if (!button || button.matches(':disabled, [aria-disabled="true"], [aria-busy="true"], [data-loading="true"], .lh-hold-button')) {
+        reset()
+        return
+      }
+      if (active !== button) {
+        reset()
+        active = button
+        bounds = button.getBoundingClientRect()
+      }
+      cancelAnimationFrame(frame)
+      const { clientX, clientY } = event
+      frame = requestAnimationFrame(() => {
+        const limit = value => Math.max(-4, Math.min(4, value * 0.06)) + 'px'
+        button.style.setProperty('--lh-magnet-x', limit(clientX - bounds.left - bounds.width / 2))
+        button.style.setProperty('--lh-magnet-y', limit(clientY - bounds.top - bounds.height / 2))
+      })
+    }
+    function leave(event) { if (!active?.contains(event.relatedTarget)) reset() }
+    document.addEventListener('pointermove', follow)
+    document.addEventListener('pointerout', leave)
+    document.addEventListener('scroll', reset, true)
+    window.addEventListener('blur', reset)
+    window.addEventListener('resize', reset)
+    reduced.addEventListener('change', reset)
+    return () => {
+      reset()
+      document.removeEventListener('pointermove', follow)
+      document.removeEventListener('pointerout', leave)
+      document.removeEventListener('scroll', reset, true)
+      window.removeEventListener('blur', reset)
+      window.removeEventListener('resize', reset)
+      reduced.removeEventListener('change', reset)
+    }
+  }, [])
+
+  useEffect(() => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const presses = new WeakMap()
     function press(event) {
       if (reduced.matches) return
