@@ -1,5 +1,23 @@
 /* Keep page geometry fixed when closing the modal restores the scrollbar. */
 html { scrollbar-gutter: stable; }
+.lh-error-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--lh-space-16);
+  padding: var(--lh-space-24);
+  text-align: center;
+}
+.lh-error-state h2 { margin: 0 0 var(--lh-space-12); }
+.lh-error-state p { max-width: 42ch; margin: 0; }
+.lh-error-mark { width: 48px; height: 48px; margin-bottom: var(--lh-space-8); }
+.lh-error-page { min-height: 65vh; }
+.lh-error-page .lh-error-mark { width: 96px; height: 96px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lh-error-mark { animation: lh-window-lift 4.4s ease-in-out infinite; }
+  .lh-error-state { animation: lh-error-arrive 360ms ease-out; }
+}
+@keyframes lh-error-arrive { from { translate: 0 8px; opacity: 0; } to { translate: 0; opacity: 1; } }
 .lh-startup {
   --loop: 4.4s;
   --lh-startup-light: color-mix(in srgb, var(--lh-sand) 55%, var(--lh-surface));

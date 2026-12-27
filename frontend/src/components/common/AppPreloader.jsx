@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import api from '../../services/api'
 import StartupScreen from './StartupScreen'
 import revealFromLogo from '../../utils/revealFromLogo'
+import { StartupContext } from '../../context/StartupContext'
 
 // Show one full logo cycle per document load while the initial page requests run behind it.
 export default function AppPreloader({ children }) {
@@ -10,6 +11,7 @@ export default function AppPreloader({ children }) {
   const [pageLoaded, setPageLoaded] = useState(document.readyState === 'complete')
   const [pending, setPending] = useState(0)
   const [revealing, setRevealing] = useState(false)
+  const [cycle, setCycle] = useState(0)
   const requests = useRef(new Set())
   const stage = useRef(null)
 
@@ -47,7 +49,7 @@ export default function AppPreloader({ children }) {
       clearTimeout(timer)
       window.removeEventListener('load', loaded)
     }
-  }, [])
+  }, [cycle])
 
   useEffect(() => {
     if (!visible || revealing || !cycleFinished || !pageLoaded || pending) return
@@ -65,9 +67,18 @@ export default function AppPreloader({ children }) {
     return revealFromLogo(stage.current, logo, () => setVisible(false))
   }, [visible, revealing])
 
-  return <>
+  function replay() {
+    if (visible) return
+    setCycleFinished(false)
+    setRevealing(false)
+    setPending(0)
+    setVisible(true)
+    setCycle(current => current + 1)
+  }
+
+  return <StartupContext.Provider value={{ replay }}>
     <div ref={stage} className={'lh-app-stage' + (visible ? ' is-loading' : '') + (revealing ? ' is-revealing' : '')}
       aria-hidden={visible || undefined} inert={visible}>{children}</div>
     {visible && <StartupScreen revealing={revealing} />}
-  </>
+  </StartupContext.Provider>
 }

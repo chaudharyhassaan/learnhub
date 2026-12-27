@@ -60,7 +60,7 @@ export function AuthProvider({ children }) {
   if (loading) return <LoadingState />
   if (error) return (
     <main className="container-narrow section">
-      <ErrorState message={error} onRetry={retry} />
+      <ErrorState message={error} onRetry={retry} fullPage />
     </main>
   )
   return <AuthContext.Provider value={{ user, setUser, loading, login, register, logout }}>{children}</AuthContext.Provider>
