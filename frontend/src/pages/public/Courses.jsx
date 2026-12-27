@@ -6,7 +6,6 @@ import EmptyState from '../../components/common/EmptyState'
 import ErrorState from '../../components/common/ErrorState'
 import FormField from '../../components/common/FormField'
 import LoadingState from '../../components/common/LoadingState'
-import StartupScreen from '../../components/common/StartupScreen'
 import PageHeader from '../../components/common/PageHeader'
 import { getCategories, getCourses } from '../../services/courseService'
 import useHomeData from './useHomeData'
@@ -69,7 +68,6 @@ export default function Courses() {
 
   return (
     <div className="lh-catalogue">
-      {categories.loading && results.loading && <StartupScreen canBrowse />}
       <PageHeader title="Courses" description="Find something to learn." />
       <div className="row g-3 lh-course-filters">
         <div className="col-12 col-md-4">

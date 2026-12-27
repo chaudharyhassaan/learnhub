@@ -15,6 +15,7 @@ import './pages/dashboard/tools.css'
 import './styles/v2.css'
 import AppRoutes from './routes/AppRoutes'
 import InteractionEffects from './components/common/InteractionEffects'
+import AppPreloader from './components/common/AppPreloader'
 import './styles/interactions.css'
 import './styles/surfaces.css'
 import './styles/colorMode.css'
@@ -24,8 +25,8 @@ restoreTheme()
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <InteractionEffects />
-    <AuthProvider>
+    <AppPreloader><AuthProvider>
       <ToastProvider><CartProvider><AppRoutes /></CartProvider></ToastProvider>
-    </AuthProvider>
+    </AuthProvider></AppPreloader>
   </BrowserRouter>,
 )

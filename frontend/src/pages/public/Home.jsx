@@ -5,7 +5,6 @@ import CourseCard from '../../components/common/CourseCard'
 import EmptyState from '../../components/common/EmptyState'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
-import StartupScreen from '../../components/common/StartupScreen'
 import StatRow from '../../components/common/StatRow'
 import StatItem from '../../components/common/StatItem'
 import { useAuth } from '../../context/AuthContext'
@@ -40,7 +39,6 @@ export default function Home() {
 
   return (
     <div className="home-page lh-home">
-      {!user && stats.loading && featured.loading && <StartupScreen canBrowse />}
       <section className="section container-narrow lh-home-hero">
         <div className="lh-home-hero-grid">
           <div>

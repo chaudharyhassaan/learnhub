@@ -26,26 +26,23 @@ function LoadingMark() {
   </svg>
 }
 
-// Public pages load behind the dialog so visitors can continue browsing during a long wait.
-export default function StartupScreen({ canBrowse = false }) {
+// The application keeps this single dialog mounted until its first page is ready.
+export default function StartupScreen() {
   const dialog = useRef(null)
   const [slow, setSlow] = useState(false)
 
   useEffect(() => {
     const screen = dialog.current
-    const show = setTimeout(() => {
-      if (!canBrowse || document.activeElement === document.body) screen.showModal()
-    }, canBrowse ? 450 : 0)
+    screen.showModal()
     const notice = setTimeout(() => setSlow(true), 5000)
     return () => {
-      clearTimeout(show)
       clearTimeout(notice)
       screen.close()
     }
-  }, [canBrowse])
+  }, [])
 
   return <dialog className="lh-startup" ref={dialog} aria-label="Loading LearnHub"
-    onCancel={event => { if (!canBrowse) event.preventDefault() }}>
+    onCancel={event => event.preventDefault()}>
     <div className="lh-startup-brand">
       <LoadingMark />
       <strong>LearnHub</strong>
@@ -53,8 +50,6 @@ export default function StartupScreen({ canBrowse = false }) {
     </div>
     {slow && <div className="lh-startup-delay">
       <p role="status">This is taking a little longer than usual.</p>
-      {canBrowse && <button type="button" className="btn btn-outline-primary"
-        onClick={() => dialog.current.close()}>Continue browsing</button>}
     </div>}
   </dialog>
 }
