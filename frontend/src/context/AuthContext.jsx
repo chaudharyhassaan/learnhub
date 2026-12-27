@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import * as authService from '../services/authService'
 import { tokenKey } from '../services/api'
-import LoadingState from '../components/common/LoadingState'
+import StartupScreen from '../components/common/StartupScreen'
 import ErrorState from '../components/common/ErrorState'
 import getErrorMessage from '../utils/getErrorMessage'
 
@@ -57,9 +57,10 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
-  if (loading || error) return (
+  if (loading) return <StartupScreen />
+  if (error) return (
     <main className="container-narrow section">
-      {loading ? <LoadingState /> : <ErrorState message={error} onRetry={retry} />}
+      <ErrorState message={error} onRetry={retry} />
     </main>
   )
   return <AuthContext.Provider value={{ user, setUser, loading, login, register, logout }}>{children}</AuthContext.Provider>

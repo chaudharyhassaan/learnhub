@@ -8,6 +8,7 @@ import CourseRating from '../../components/common/CourseRating'
 import EmptyState from '../../components/common/EmptyState'
 import ErrorState from '../../components/common/ErrorState'
 import LoadingState from '../../components/common/LoadingState'
+import StartupScreen from '../../components/common/StartupScreen'
 import { getCourse } from '../../services/courseService'
 import { getContent } from '../../services/courseV2Service'
 import usePageTitle from '../../utils/usePageTitle'
@@ -67,7 +68,10 @@ function CoursePage({ id }) {
   const detail = useHomeData(load)
   const content = useHomeData(loadContent)
 
-  if (detail.loading) return <LoadingState variant="cards" count={1} />
+  if (detail.loading) return <>
+    {content.loading && <StartupScreen canBrowse />}
+    <LoadingState variant="cards" count={1} />
+  </>
   if (detail.status === 404) return <EmptyState title="Course unavailable" message="Browse the catalogue for another course."
     actionLabel="Browse courses" onAction={() => navigate('/courses')} />
   if (detail.error) return <ErrorState message={detail.error} onRetry={detail.retry} />
